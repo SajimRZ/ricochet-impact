@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bkd50qr20pdx"]
+
+[ext_resource type="Texture2D" uid="uid://bkd07dmofbohc" path="res://Assets/Sprites/kogetsu.png" id="1_kogetsu"]
+[ext_resource type="Script" uid="uid://nxo60bortsf2" path="res://Scripts/kogetsu.gd" id="1_script"]
+
+[node name="Kogetsu" type="Node2D" unique_id=1753873002]
+script = ExtResource("1_script")
+Preview_offset = Vector2(-106, -64)
+Frame_offset = Vector2(-16, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1292610664]
+texture = ExtResource("1_kogetsu")

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dlvu8o4ylkc0s"]
+
+[ext_resource type="Script" uid="uid://cj7ciegr5otkw" path="res://Scripts/player.gd" id="1_cvnsp"]
+[ext_resource type="PackedScene" uid="uid://mntd3nxqvf63" path="res://Scenes/body.tscn" id="2_6t5aa"]
+
+[node name="Player" type="Node2D" unique_id=1781443382 groups=["body"]]
+script = ExtResource("1_cvnsp")
+
+[node name="Body" parent="." unique_id=1242569567 instance=ExtResource("2_6t5aa")]
+Rslot1 = null

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://chiex6ccind3w"]
+
+[ext_resource type="Script" path="res://Scripts/core_inventory_test.gd" id="1_mbbaf"]
+[ext_resource type="PackedScene" uid="uid://mntd3nxqvf63" path="res://Scenes/body.tscn" id="2_jdyjn"]
+
+[node name="CoreInventoryTest" type="Node2D" unique_id=541377407]
+script = ExtResource("1_mbbaf")
+
+[node name="Body" parent="." unique_id=1242569567 instance=ExtResource("2_jdyjn")]

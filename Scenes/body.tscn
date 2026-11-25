@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://mntd3nxqvf63"]
+
+[ext_resource type="Script" uid="uid://bxeu5fja0fu12" path="res://Scripts/body.gd" id="1_7h43o"]
+[ext_resource type="Texture2D" uid="uid://ce0d42gblfy4w" path="res://Assets/Sprites/p1.png" id="1_35550"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_vhqrm"]
+radius = 32.06244
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.2, 0.2, 0.2, 0.9)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.2, 0.85, 0.3, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="Body" type="CharacterBody2D" unique_id=1242569567 groups=["body"]]
+script = ExtResource("1_7h43o")
+maxHP = 50.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1470071831]
+shape = SubResource("CircleShape2D_vhqrm")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=713662231]
+position = Vector2(3, -4)
+texture = ExtResource("1_35550")
+
+[node name="Ghost" type="Sprite2D" parent="." unique_id=380709818]
+visible = false
+modulate = Color(1, 1, 1, 0.35)
+z_index = 5
+position = Vector2(2, -5)
+texture = ExtResource("1_35550")
+
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=1880163123]
+z_index = 10
+offset_left = -28.0
+offset_top = -52.0
+offset_right = 28.0
+offset_bottom = -44.0
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+value = 100.0
+show_percentage = false

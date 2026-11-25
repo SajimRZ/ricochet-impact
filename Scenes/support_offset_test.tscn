@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://g5cf8pjbv28d"]
+
+[ext_resource type="Script" uid="uid://cagemy64y3ny1" path="res://Scripts/support_offset_test.gd" id="1_8ck8r"]
+[ext_resource type="PackedScene" uid="uid://mntd3nxqvf63" path="res://Scenes/body.tscn" id="2_fhnra"]
+[ext_resource type="PackedScene" uid="uid://cq1bt6qofosik" path="res://Scenes/grasshopper.tscn" id="3_dsd8b"]
+
+[node name="SupportOffsetTest" type="Node2D" unique_id=1564629264]
+script = ExtResource("1_8ck8r")
+
+[node name="Body" parent="." unique_id=1242569567 instance=ExtResource("2_fhnra")]
+
+[node name="Grasshopper" parent="." unique_id=2102308449 instance=ExtResource("3_dsd8b")]

@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://ssecxee8a2a"]
+
+[ext_resource type="Script" path="res://Scripts/enemy.gd" id="1_1f0kj"]
+[ext_resource type="PackedScene" uid="uid://mntd3nxqvf63" path="res://Scenes/body.tscn" id="2_afpow"]
+[ext_resource type="PackedScene" uid="uid://cq1bt6qofosik" path="res://Scenes/grasshopper.tscn" id="3_afpow"]
+[ext_resource type="PackedScene" uid="uid://bkd50qr20pdx" path="res://Scenes/kogetsu.tscn" id="4_kogetsu"]
+
+[node name="Enemy" type="Node2D" unique_id=1858879581 groups=["enemy"]]
+script = ExtResource("1_1f0kj")
+Rslot1 = ExtResource("4_kogetsu")
+Rslot2 = null
+Lslot1 = ExtResource("3_afpow")
+Lslot2 = null
+aggressive = 0.65
+defensive = 0.35
+tricky = false
+debug_enabled = true
+
+[node name="Body" parent="." unique_id=1242569567 instance=ExtResource("2_afpow")]
+allow_player_input = false
+Lslot1 = ExtResource("3_afpow")
+
+[node name="DebugLabel" type="Label" parent="." unique_id=406280815]
+visible = true
+z_index = 100
+custom_minimum_size = Vector2(420, 240)
+offset_left = 24.0
+offset_top = -56.0
+offset_right = 24.0
+offset_bottom = -56.0
+scale = Vector2(0.82, 0.82)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 2

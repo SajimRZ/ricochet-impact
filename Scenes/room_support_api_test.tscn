@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://br6xvt4n3u4uf"]
+
+[ext_resource type="Script" path="res://Scripts/room_support_api_test.gd" id="1_t8mpx"]
+
+[node name="RoomSupportApiTest" type="Node2D" unique_id=356150708]
+script = ExtResource("1_t8mpx")
