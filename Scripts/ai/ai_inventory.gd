@@ -15,6 +15,15 @@ var body: CharacterBody2D = null
 var attack_items: Array = []
 var support_entries: Array = []
 
+static func damage_for_item(attacker: Node, item: Node, speed: float, context: Dictionary = {}) -> float:
+	if item == null or not is_instance_valid(item):
+		return 0.0
+	if item.has_method("calculate_damage_with_context"):
+		return float(item.call("calculate_damage_with_context", attacker, speed, context))
+	if item.has_method("calculate_damage"):
+		return float(item.call("calculate_damage", attacker, speed))
+	return 0.0
+
 func configure(target_room: Node, target_body: CharacterBody2D) -> void:
 	room = target_room
 	body = target_body
@@ -98,11 +107,10 @@ func scene_for(core_id: String) -> PackedScene:
 		return load("res://Scenes/grasshopper.tscn") as PackedScene
 	return null
 
-func calculate_damage(speed: float) -> float:
+func calculate_damage(speed: float, context: Dictionary = {}) -> float:
 	var total: float = 0.0
 	for item in attack_items:
-		if item != null and is_instance_valid(item) and item.has_method("calculate_damage"):
-			total += float(item.call("calculate_damage", body, speed))
+		total += damage_for_item(body, item, speed, context)
 	return total
 
 func get_max_speed() -> float:

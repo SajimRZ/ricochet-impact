@@ -5,6 +5,8 @@
 [ext_resource type="TileSet" uid="uid://jkh0kcxhl41y" path="res://Assets/Tiles/tiles_128_visual.tres" id="3_nfrpb"]
 [ext_resource type="TileSet" uid="uid://18bsirgtf0i5" path="res://Assets/Tiles/tiles_128_solid.tres" id="4_gkney"]
 [ext_resource type="PackedScene" uid="uid://ssecxee8a2a" path="res://Scenes/enemy.tscn" id="5_gkney"]
+[ext_resource type="PackedScene" uid="uid://bilxrvsla8ufs" path="res://Scenes/scorpion.tscn" id="6_nfrpb"]
+[ext_resource type="PackedScene" uid="uid://p21spqinh8jy" path="res://Scenes/shield.tscn" id="7_4gp0m"]
 
 [node name="Room" type="Node2D" unique_id=666666611]
 script = ExtResource("1_gkney")
@@ -26,14 +28,15 @@ position = Vector2(321, 314)
 
 [node name="Enemy" parent="." unique_id=1858879581 instance=ExtResource("5_gkney")]
 position = Vector2(1088, 704)
+Rslot1 = ExtResource("6_nfrpb")
+Rslot2 = ExtResource("7_4gp0m")
 tricky = true
-debug_enabled = false
 aggressive = 0.7
 defensive = 0.3
 
 [node name="Enemy2" parent="." unique_id=364381209 instance=ExtResource("5_gkney")]
 position = Vector2(1823, 261)
-debug_enabled = false
+Rslot2 = ExtResource("7_4gp0m")
 
 [node name="Enemy3" parent="." unique_id=1581878705 instance=ExtResource("5_gkney")]
 position = Vector2(2407, 1279)

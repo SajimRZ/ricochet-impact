@@ -19,25 +19,35 @@ func get_preview_transform() -> Transform2D:
 func get_frame_offset() -> Vector2:
 	return Frame_offset
 
-func _physics_process(_delta: float) -> void:
-	var carrier := get_parent() as CharacterBody2D
-	if carrier != null and carrier.has_method("get_turn_collision_count"):
-		tracked_collisions = int(carrier.call("get_turn_collision_count"))
-	else:
-		tracked_collisions = 0
+func on_turn_collision() -> void:
+	tracked_collisions += 1
+
+func reset_turn_counters() -> void:
+	tracked_collisions = 0
 
 func get_tracked_collisions() -> int:
 	return tracked_collisions
 
+func _get_attacker_attk(attacker: Node) -> float:
+	if attacker == null:
+		return 0.0
+	var atk_value = attacker.get("Attk")
+	return float(atk_value) if atk_value != null else 0.0
+
 func calculate_damage(attacker: Node, _speed: float) -> float:
-	var atk: float = 0.0
+	return _damage_for_collision_count(attacker, tracked_collisions)
+
+func calculate_damage_with_context(attacker: Node, _speed: float, context: Dictionary = {}) -> float:
 	var collision_count: int = tracked_collisions
-	if attacker != null:
-		var atk_value = attacker.get("Attk")
-		if atk_value != null:
-			atk = float(atk_value)
-		if attacker.has_method("get_turn_collision_count"):
-			collision_count = int(attacker.call("get_turn_collision_count"))
+	if bool(context.get("simulated", false)):
+		if context.has("collision_count"):
+			collision_count = maxi(0, int(context["collision_count"]))
+		elif context.has("bounces"):
+			collision_count = maxi(0, int(context["bounces"]) + 1)
+	return _damage_for_collision_count(attacker, collision_count)
+
+func _damage_for_collision_count(attacker: Node, collision_count: int) -> float:
+	var atk: float = _get_attacker_attk(attacker)
 	if atk <= 0.0 or collision_count <= 0:
 		return 0.0
 	return 0.5 * atk * float(collision_count)

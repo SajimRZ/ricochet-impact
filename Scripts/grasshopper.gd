@@ -79,6 +79,8 @@ func _on_bounce_area_body_entered(body: Node2D) -> void:
 	var incoming: Vector2 = ball.velocity
 	if incoming.dot(-facing) <= 0.0:
 		return
+	if ball.has_method("notify_turn_collision"):
+		ball.call("notify_turn_collision")
 	ball.velocity = incoming.bounce(facing) * bounce_multiplier
 	if ball.has_method("_squash"):
 		ball.call("_squash", facing)

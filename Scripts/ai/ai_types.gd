@@ -35,6 +35,11 @@ class SimResult:
 	var risk: float = 1.0
 	var score: float = -INF
 	var kind: String = ""
+	var shield_available: bool = false
+	var shield_direction: Vector2 = Vector2.ZERO
+	var shield_target: Vector2 = Vector2.ZERO
+	var threat_raw_damage: float = 0.0
+	var threat_absorbed: float = 0.0
 
 class Plan:
 	var behavior: int = Behavior.AGGRESSIVE
@@ -47,6 +52,11 @@ class Plan:
 	var valid: bool = false
 	var used_support_count: int = 0
 	var threat_damage: float = 0.0
+	var shield_available: bool = false
+	var shield_direction: Vector2 = Vector2.ZERO
+	var shield_target: Vector2 = Vector2.ZERO
+	var threat_raw_damage: float = 0.0
+	var threat_absorbed: float = 0.0
 	var switched: bool = false
 	var notes: String = ""
 	var simulation_count: int = 0

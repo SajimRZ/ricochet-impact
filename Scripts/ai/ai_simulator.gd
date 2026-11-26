@@ -155,7 +155,18 @@ func simulate(start_position: Vector2, launch_velocity: Vector2, placements: Arr
 			result.impact_position = pos
 			result.impact_velocity = vel
 			if damage_func.is_valid():
-				result.damage = float(damage_func.call(result.impact_speed))
+				var damage_context: Dictionary = {
+					"simulated": true,
+					"impact_speed": result.impact_speed,
+					"bounces": result.bounces,
+					"support_hits": result.support_hits,
+					"collision_count": result.bounces + 1,
+					"contact_kind": best_kind,
+				}
+				if damage_func.get_argument_count() >= 2:
+					result.damage = float(damage_func.call(result.impact_speed, damage_context))
+				else:
+					result.damage = float(damage_func.call(result.impact_speed))
 			if record_points:
 				points.append(pos)
 			if continue_after_target:

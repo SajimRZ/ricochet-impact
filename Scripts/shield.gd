@@ -34,6 +34,15 @@ func _ready() -> void:
 func get_facing_direction() -> Vector2:
 	return Vector2.DOWN.rotated(block_area.global_rotation).normalized()
 
+func calculate_damage(_attacker: Node, _speed: float) -> float:
+	return 0.0
+
+func calculate_damage_with_context(_attacker: Node, _speed: float, _context: Dictionary = {}) -> float:
+	return 0.0
+
+func apply_hit(_attacker: Node, _receiver: Node, _impact_speed: float = -1.0) -> float:
+	return 0.0
+
 func set_owner_body(body: Node2D) -> void:
 	owner_body = body
 	set_visible_for_body(body)
@@ -109,6 +118,28 @@ func aim_at(world_target: Vector2) -> void:
 	var direction: Vector2 = local_target.normalized()
 	position = direction * guard_distance
 	rotation = direction.angle()
+
+func aim_in_world_direction(world_direction: Vector2) -> void:
+	if _broken or not _aiming or not is_instance_valid(owner_body):
+		return
+	if world_direction.length_squared() < 0.0001:
+		return
+	var direction: Vector2 = world_direction.normalized()
+	if absf(owner_body.global_rotation) > 0.0001:
+		direction = world_direction.rotated(-owner_body.global_rotation).normalized()
+	position = direction * guard_distance
+	rotation = direction.angle()
+
+func set_guard_direction(world_direction: Vector2, keep_visible: bool = false) -> bool:
+	if _broken or world_direction.length_squared() < 0.0001:
+		return false
+	if not _aiming:
+		begin_aiming()
+	aim_in_world_direction(world_direction)
+	lock_aim()
+	if keep_visible:
+		set_guard_visible(true)
+	return true
 
 func lock_aim() -> void:
 	if _broken or not _aiming:
@@ -198,7 +229,7 @@ func _start_break_flight() -> void:
 func _finish_break_flight() -> void:
 	visible = false
 
-func is_hit_guarded(attacker: Node2D) -> bool:
+func is_hit_guarded(attacker: Node2D, incoming_velocity: Vector2 = Vector2.ZERO, contact_position: Variant = null) -> bool:
 	if not _guard_active or attacker == null or is_owner_body(attacker):
 		return false
 	if not is_instance_valid(owner_body) or not is_instance_valid(block_area) or not is_instance_valid(block_shape):
@@ -209,17 +240,28 @@ func is_hit_guarded(attacker: Node2D) -> bool:
 	var facing := get_facing_direction()
 	if facing.length_squared() < 0.0001:
 		return false
-	var to_attacker: Vector2 = attacker.global_position - owner_body.global_position
-	if to_attacker.length_squared() < 0.0001:
+	var attacker_to_guard: Vector2 = attacker.global_position - owner_body.global_position
+	if attacker_to_guard.length_squared() > 0.0001 and attacker_to_guard.normalized().dot(facing.normalized()) > 0.0:
+		if _is_world_point_in_block(attacker.global_position, _get_body_radius(attacker)):
+			return true
+	if incoming_velocity.length_squared() < 0.0001:
 		return false
-	if to_attacker.normalized().dot(facing.normalized()) <= 0.0:
+	var source_direction: Vector2 = -incoming_velocity.normalized()
+	if source_direction.dot(facing.normalized()) <= 0.0:
+		return false
+	if contact_position is Vector2:
+		return _is_world_point_in_block(contact_position, _get_body_radius(attacker))
+	return true
+
+func _is_world_point_in_block(world_position: Vector2, radius: float) -> bool:
+	var rect := block_shape.shape as RectangleShape2D
+	if rect == null:
 		return false
 	var half_size: Vector2 = rect.size * 0.5
 	var center: Vector2 = block_shape.position
-	var attacker_local: Vector2 = block_area.to_local(attacker.global_position)
-	var closest: Vector2 = attacker_local.clamp(center - half_size, center + half_size)
-	var radius: float = _get_body_radius(attacker)
-	return attacker_local.distance_squared_to(closest) <= radius * radius
+	var point_local: Vector2 = block_area.to_local(world_position)
+	var closest: Vector2 = point_local.clamp(center - half_size, center + half_size)
+	return point_local.distance_squared_to(closest) <= radius * radius
 
 func _get_body_radius(body: Node2D) -> float:
 	var collision := body.get_node_or_null("CollisionShape2D") as CollisionShape2D

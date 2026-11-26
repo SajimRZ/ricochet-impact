@@ -2,6 +2,8 @@ extends Node2D
 
 const BODY_SCENE: PackedScene = preload("res://Scenes/body.tscn")
 const KOGESTU_SCENE: PackedScene = preload("res://Scenes/kogetsu.tscn")
+const SCORPION_SCENE: PackedScene = preload("res://Scenes/scorpion.tscn")
+const SHIELD_SCENE: PackedScene = preload("res://Scenes/shield.tscn")
 const InventoryScript = preload("res://Scripts/ai/ai_inventory.gd")
 const PlannerScript = preload("res://Scripts/ai/ai_planner.gd")
 const SimulatorScript = preload("res://Scripts/ai/ai_simulator.gd")
@@ -9,6 +11,7 @@ const Types = preload("res://Scripts/ai/ai_types.gd")
 
 var _player: CharacterBody2D
 var _enemy: CharacterBody2D
+var _captured_damage_context: Dictionary = {}
 
 func _ready() -> void:
 	_player = BODY_SCENE.instantiate() as CharacterBody2D
@@ -22,6 +25,9 @@ func _ready() -> void:
 	_player.call("equip_slot", 0, KOGESTU_SCENE)
 	_add_test_wall()
 	await get_tree().physics_frame
+	if not _validate_scorpion_context_damage() or not _validate_scorpion_turn_counts() or not _validate_simulator_damage_context():
+		get_tree().quit(1)
+		return
 	if not _validate_damage_priority() or not _validate_defensive_threat_score():
 		get_tree().quit(1)
 		return
@@ -31,7 +37,10 @@ func _ready() -> void:
 	if not _validate_defensive_lethal_override():
 		get_tree().quit(1)
 		return
-	if not _validate_wall_bypass_threat() or not _validate_post_hit_position():
+	if not _validate_wall_bypass_threat() or not _validate_shield_threat_reduction():
+		get_tree().quit(1)
+		return
+	if not _validate_post_hit_position():
 		get_tree().quit(1)
 		return
 	print("AI_PLANNER_REGRESSION passed")
@@ -142,6 +151,47 @@ func _validate_wall_bypass_threat() -> bool:
 		return false
 	return true
 
+func _validate_shield_threat_reduction() -> bool:
+	_enemy.call("equip_slot", 1, SHIELD_SCENE)
+	var shield: Node = _enemy.call("get_equipped_shield") as Node
+	if not is_instance_valid(shield) or not shield.has_method("begin_aiming"):
+		push_error("Shield threat regression could not equip a Shield")
+		return false
+	shield.call("reset_damage_threshold")
+	var inventory := InventoryScript.new()
+	inventory.configure(self, _enemy)
+	var simulator := SimulatorScript.new()
+	simulator.configure(_enemy, _player, Callable(inventory, "calculate_damage"))
+	var planner := PlannerScript.new()
+	planner.configure(self, _enemy, _player, inventory, simulator)
+	var guard_position := Vector2(800.0, 600.0)
+	var raw_damage: float = planner._estimate_raw_player_damage_at(guard_position)
+	if raw_damage <= 0.0:
+		push_error("Shield threat regression had no raw player damage to reduce")
+		return false
+	shield.set("damage_threshold", raw_damage + 10.0)
+	var threat: Dictionary = planner._evaluate_player_threat_at(guard_position)
+	var adjusted_damage: float = float(threat.get("damage", raw_damage))
+	var absorbed: float = float(threat.get("absorbed", 0.0))
+	var direction: Vector2 = threat.get("shield_direction", Vector2.ZERO)
+	var expected_direction: Vector2 = (_player.global_position - guard_position).normalized()
+	if not bool(threat.get("shield_available", false)):
+		push_error("Shield threat regression did not detect the equipped Shield")
+		return false
+	if adjusted_damage >= raw_damage or absf(absorbed - raw_damage) > 0.01:
+		push_error("Shield threat regression did not reduce predicted player damage")
+		return false
+	if direction.dot(expected_direction) < 0.99:
+		push_error("Shield threat regression produced an incorrect guard direction")
+		return false
+	var plan: Types.Plan = planner.plan()
+	if not plan.shield_available or plan.shield_direction.length_squared() < 0.0001:
+		push_error("Shield threat regression plan omitted the guard direction")
+		return false
+	print("SHIELD_THREAT raw=%.1f adjusted=%.1f absorbed=%.1f dir=%.1f,%.1f" % [raw_damage, adjusted_damage, absorbed, direction.x, direction.y])
+	_enemy.call("equip_slot", 1, null)
+	return true
+
 func _validate_post_hit_position() -> bool:
 	var simulator := SimulatorScript.new()
 	simulator.configure(_player, _enemy, Callable(self, "_test_damage"))
@@ -167,5 +217,95 @@ func _validate_post_hit_position() -> bool:
 		return false
 	return true
 
+func _validate_scorpion_context_damage() -> bool:
+	_enemy.call("set_turn_active", true)
+	_enemy.call("equip_slot", 0, SCORPION_SCENE)
+	var inventory := InventoryScript.new()
+	inventory.configure(self, _enemy)
+	var expected: float = 0.5 * float(_enemy.get("Attk")) * 3.0
+	var from_count: float = inventory.calculate_damage(900.0, {"simulated": true, "collision_count": 3})
+	var from_bounces: float = inventory.calculate_damage(900.0, {"simulated": true, "bounces": 2})
+	if expected <= 0.0 or absf(from_count - expected) > 0.01 or absf(from_bounces - expected) > 0.01:
+		push_error("Scorpion prediction did not use simulated collision context")
+		return false
+	print("SCORPION_CONTEXT expected=%.1f from_count=%.1f from_bounces=%.1f" % [expected, from_count, from_bounces])
+	var scorpion: Node = _enemy.get("rslot1_instance")
+	if scorpion != null and int(scorpion.call("get_tracked_collisions")) != 0:
+		push_error("Simulated collision context bled into the live Scorpion count")
+		return false
+	var live_damage: float = inventory.calculate_damage(900.0)
+	if absf(live_damage) > 0.01:
+		push_error("Live Scorpion damage changed after simulated damage prediction")
+		return false
+	_enemy.call("equip_slot", 0, KOGESTU_SCENE)
+	return true
+
+func _validate_scorpion_turn_counts() -> bool:
+	_enemy.call("equip_slot", 0, SCORPION_SCENE)
+	_enemy.call("equip_slot", 1, SCORPION_SCENE)
+	_enemy.call("set_turn_active", true)
+	var slot_a: Node = _enemy.get("rslot1_instance")
+	var slot_b: Node = _enemy.get("rslot2_instance")
+	if slot_a == null or slot_b == null or slot_a == slot_b:
+		push_error("Scorpion instances were not equipped separately")
+		return false
+	_enemy.call("notify_turn_collision")
+	_enemy.call("notify_turn_collision")
+	if int(slot_a.call("get_tracked_collisions")) != 2 or int(slot_b.call("get_tracked_collisions")) != 2:
+		push_error("Scorpion collision counts were not tracked independently")
+		return false
+	slot_a.call("on_turn_collision")
+	if int(slot_a.call("get_tracked_collisions")) != 3 or int(slot_b.call("get_tracked_collisions")) != 2:
+		push_error("Scorpion instances shared a single collision count")
+		return false
+	var atk: float = float(_enemy.get("Attk"))
+	var damage_a: float = float(slot_a.call("calculate_damage", _enemy, 900.0))
+	var damage_b: float = float(slot_b.call("calculate_damage", _enemy, 900.0))
+	if absf(damage_a - 0.5 * atk * 3.0) > 0.01 or absf(damage_b - 0.5 * atk * 2.0) > 0.01:
+		push_error("Scorpion live damage did not use its own collision count")
+		return false
+	print("SCORPION_LIVE expected_a=%.1f damage_a=%.1f expected_b=%.1f damage_b=%.1f" % [0.5 * atk * 3.0, damage_a, 0.5 * atk * 2.0, damage_b])
+	_enemy.call("set_turn_active", false)
+	if int(slot_a.call("get_tracked_collisions")) != 0 or int(slot_b.call("get_tracked_collisions")) != 0:
+		push_error("Scorpion counts did not reset at end of turn")
+		return false
+	var reset_damage: float = float(slot_a.call("calculate_damage", _enemy, 900.0))
+	if absf(reset_damage) > 0.01:
+		push_error("Scorpion damage did not reset with its collision count")
+		return false
+	print("SCORPION_RESET expected=0.0 damage=%.1f" % [reset_damage])
+	_enemy.call("equip_slot", 0, KOGESTU_SCENE)
+	_enemy.call("equip_slot", 1, null)
+	return true
+
+func _validate_simulator_damage_context() -> bool:
+	_captured_damage_context = {}
+	var simulator := SimulatorScript.new()
+	simulator.configure(_enemy, _player, Callable(self, "_capture_damage_context"))
+	var direction: Vector2 = (_player.global_position - _enemy.global_position).normalized()
+	var result: Types.SimResult = simulator.simulate(
+		_enemy.global_position,
+		direction * simulator.max_speed,
+		[],
+		4.5,
+		false,
+		"damage context regression",
+		false
+	)
+	if not result.hit_target:
+		push_error("Damage-context regression failed to hit the target")
+		return false
+	if not bool(_captured_damage_context.get("simulated", false)):
+		push_error("Simulator damage callback did not receive a simulation context")
+		return false
+	if int(_captured_damage_context.get("collision_count", 0)) < 1:
+		push_error("Simulator damage context omitted the target contact collision")
+		return false
+	return true
+
 func _test_damage(speed: float) -> float:
+	return speed
+
+func _capture_damage_context(speed: float, context: Dictionary) -> float:
+	_captured_damage_context = context
 	return speed

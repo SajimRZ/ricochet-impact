@@ -76,6 +76,7 @@ func plan(consecutive_defensive: bool = false) -> Types.Plan:
 		last_impact_speed = chosen.result.impact_speed
 		last_max_speed = chosen.result.max_speed
 		chosen.threat_damage = chosen.result.threat_damage
+		_copy_shield_fields(chosen.result, chosen)
 	return chosen
 
 func _choose_behavior() -> int:
@@ -201,11 +202,14 @@ func _plan_defensive(evade: bool) -> Types.Plan:
 	var best: Dictionary = _best_candidate(candidates)
 	if best.is_empty():
 		var hold := Types.Plan.new()
+		var hold_result := _empty_result()
 		hold.behavior = Types.Behavior.DEFENSIVE
 		hold.launch_velocity = Vector2.ZERO
 		hold.final_position = enemy_body.global_position
 		hold.valid = true
-		hold.score = _score_defensive(_empty_result(), evade)
+		hold.score = _score_defensive(hold_result, evade)
+		hold.threat_damage = hold_result.threat_damage
+		_copy_shield_fields(hold_result, hold)
 		hold.notes = "hold position"
 		return hold
 	_trace_selected_candidate(best)
@@ -224,6 +228,7 @@ func _make_plan(candidate: Dictionary, behavior: int) -> Types.Plan:
 	result_plan.valid = true
 	result_plan.used_support_count = result_plan.placements.size()
 	result_plan.threat_damage = result.threat_damage
+	_copy_shield_fields(result, result_plan)
 	result_plan.support_hits = result.support_hits
 	result_plan.impact_speed = result.impact_speed
 	result_plan.max_speed = result.max_speed
@@ -246,8 +251,7 @@ func _run_sim(launch_velocity: Vector2, placements: Array, kind: String, _note: 
 	simulation_count += 1
 	var result: Types.SimResult = simulator.simulate(enemy_body.global_position, launch_velocity, placements, max_time, record_points, kind, false, null, continue_after_target)
 	result.distance_from_player = result.final_position.distance_to(player_body.global_position)
-	result.threat_damage = _estimate_player_damage_at(result.final_position)
-	result.risk = _risk_for_damage(result.threat_damage)
+	_apply_threat_to_result(result, _evaluate_player_threat_at(result.final_position))
 	return result
 
 func _register_candidate(candidates: Array, result: Types.SimResult, velocity: Vector2, placements: Array, kind: String, note: String, score: float) -> void:
@@ -272,6 +276,11 @@ func _trace_selected_candidate(candidate: Dictionary) -> void:
 	var result: Types.SimResult = _run_sim(velocity, placements, kind, note, true, true, 10.5)
 	if evaluated_result != null:
 		result.threat_damage = evaluated_result.threat_damage
+		result.threat_raw_damage = evaluated_result.threat_raw_damage
+		result.threat_absorbed = evaluated_result.threat_absorbed
+		result.shield_available = evaluated_result.shield_available
+		result.shield_direction = evaluated_result.shield_direction
+		result.shield_target = evaluated_result.shield_target
 		result.risk = evaluated_result.risk
 	candidate["result"] = result
 	_record_debug(result, placements)
@@ -287,6 +296,10 @@ func _record_debug(result: Types.SimResult, placements: Array) -> void:
 			"support_hits": result.support_hits,
 			"risk": result.risk,
 			"threat_damage": result.threat_damage,
+			"threat_raw_damage": result.threat_raw_damage,
+			"threat_absorbed": result.threat_absorbed,
+			"shield_available": result.shield_available,
+			"shield_direction": result.shield_direction,
 		})
 	for placement in placements:
 		if debug_placements.size() < 80 and not debug_placements.has(placement):
@@ -328,8 +341,7 @@ func _refine_aggressive_candidates(candidates: Array) -> void:
 		)
 		simulation_count += 1
 		result.distance_from_player = result.final_position.distance_to(player_body.global_position)
-		result.threat_damage = _estimate_player_damage_at(result.final_position)
-		result.risk = _risk_for_damage(result.threat_damage)
+		_apply_threat_to_result(result, _evaluate_player_threat_at(result.final_position))
 		candidate["result"] = result
 		candidate["score"] = _score_aggressive(result) - float(maxi(0, placements.size() - result.support_hits)) * 35.0
 		refined_count += 1
@@ -361,8 +373,7 @@ func _refine_defensive_candidates(candidates: Array, evade: bool) -> void:
 		)
 		simulation_count += 1
 		result.distance_from_player = result.final_position.distance_to(player_body.global_position)
-		result.threat_damage = _estimate_simulated_player_threat_damage(result.final_position)
-		result.risk = _risk_for_damage(result.threat_damage)
+		_apply_threat_to_result(result, _evaluate_simulated_player_threat(result.final_position))
 		candidate["result"] = result
 		candidate["score"] = _score_defensive(result, evade) - float(maxi(0, placements.size() - result.support_hits)) * 35.0
 
@@ -387,7 +398,7 @@ func _should_switch_defensive(candidate_plan: Types.Plan) -> bool:
 	if candidate_plan.result.risk < 1.0 or candidate_plan.result.damage <= 0.0:
 		return false
 	var player_hp: float = maxf(1.0, float(player_body.get("maxHP")))
-	return candidate_plan.result.damage < player_hp * 0.5
+	return candidate_plan.result.damage < player_hp * 0.25
 
 func _is_lethal_attack(candidate_plan: Types.Plan) -> bool:
 	if candidate_plan == null or not candidate_plan.valid or candidate_plan.result == null:
@@ -403,7 +414,19 @@ func _risk_for_damage(damage: float) -> float:
 		return 0.05
 	return clampf(damage / hp, 0.0, 1.0)
 
-func _estimate_player_damage_at(position: Vector2) -> float:
+func _get_enemy_shield() -> Node:
+	if enemy_body == null or not is_instance_valid(enemy_body):
+		return null
+	if not enemy_body.has_method("get_equipped_shield"):
+		return null
+	var shield: Node = enemy_body.call("get_equipped_shield") as Node
+	if not is_instance_valid(shield):
+		return null
+	if shield.has_method("is_broken") and bool(shield.call("is_broken")):
+		return null
+	return shield
+
+func _estimate_raw_player_damage_at(position: Vector2) -> float:
 	if player_body == null or not is_instance_valid(player_body):
 		return 0.0
 	var speed: float = float(player_body.get("max_drag")) * float(player_body.get("launch_force"))
@@ -416,18 +439,52 @@ func _estimate_player_damage_at(position: Vector2) -> float:
 	var total: float = 0.0
 	for property_name in ["rslot1_instance", "rslot2_instance"]:
 		var item: Node = player_body.get(property_name) as Node
-		if item != null and item.has_method("calculate_damage"):
-			total += float(item.call("calculate_damage", player_body, speed))
+		total += InventoryScript.damage_for_item(player_body, item, speed, {"simulated": false})
 	return total
 
-func _estimate_simulated_player_threat_damage(position: Vector2) -> float:
+func _apply_shield_to_threat(raw_damage: float, position: Vector2, source_direction: Vector2) -> Dictionary:
+	var direction: Vector2 = _safe_direction(source_direction)
+	var guard_distance: float = 48.0
+	var shield: Node = _get_enemy_shield()
+	if is_instance_valid(shield) and shield.get("guard_distance") != null:
+		guard_distance = maxf(0.0, float(shield.get("guard_distance")))
+	var threat: Dictionary = {
+		"damage": raw_damage,
+		"raw_damage": raw_damage,
+		"absorbed": 0.0,
+		"shield_available": is_instance_valid(shield),
+		"shield_direction": direction,
+		"shield_target": position + direction * guard_distance,
+	}
+	if not is_instance_valid(shield):
+		return threat
+	var capacity: float = INF
+	if shield.has_method("get_damage_threshold"):
+		capacity = maxf(0.0, float(shield.call("get_damage_threshold")))
+	var absorbed: float = minf(raw_damage, capacity)
+	threat["damage"] = maxf(0.0, raw_damage - absorbed)
+	threat["absorbed"] = absorbed
+	return threat
+
+func _evaluate_player_threat_at(position: Vector2, source_direction: Vector2 = Vector2.ZERO) -> Dictionary:
+	var direction: Vector2 = source_direction
+	if direction.length_squared() < 0.0001 and player_body != null and is_instance_valid(player_body):
+		direction = _safe_direction(player_body.global_position - position)
+	return _apply_shield_to_threat(_estimate_raw_player_damage_at(position), position, direction)
+
+func _estimate_player_damage_at(position: Vector2) -> float:
+	return float(_evaluate_player_threat_at(position).get("damage", 0.0))
+
+func _evaluate_simulated_player_threat(position: Vector2) -> Dictionary:
 	if player_body == null or not is_instance_valid(player_body):
-		return 0.0
+		return _apply_shield_to_threat(0.0, position, Vector2.ZERO)
+	var fallback_direction: Vector2 = _safe_direction(player_body.global_position - position)
 	if threat_simulator == null or not is_instance_valid(enemy_body):
-		return _estimate_player_damage_at(position)
+		return _evaluate_player_threat_at(position, fallback_direction)
 	var direction: Vector2 = _safe_direction(position - player_body.global_position)
 	var max_speed: float = threat_simulator.max_speed
-	var damage: float = 0.0
+	var best_damage: float = 0.0
+	var best_direction: Vector2 = fallback_direction
 	var aim_offsets: Array[float] = [0.0, -8.0, 8.0, -20.0, 20.0, -38.0, 38.0]
 	for angle in aim_offsets:
 		var velocity: Vector2 = direction.rotated(deg_to_rad(angle)) * max_speed
@@ -443,9 +500,36 @@ func _estimate_simulated_player_threat_damage(position: Vector2) -> float:
 			false
 		)
 		simulation_count += 1
-		if result.hit_target:
-			damage = maxf(damage, result.damage)
-	return damage
+		if result.hit_target and result.damage > best_damage:
+			best_damage = result.damage
+			if result.impact_velocity.length_squared() > 0.0001:
+				best_direction = _safe_direction(-result.impact_velocity)
+			else:
+				best_direction = fallback_direction
+	return _apply_shield_to_threat(best_damage, position, best_direction)
+
+func _estimate_simulated_player_threat_damage(position: Vector2) -> float:
+	return float(_evaluate_simulated_player_threat(position).get("damage", 0.0))
+
+func _apply_threat_to_result(result: Types.SimResult, threat: Dictionary) -> void:
+	if result == null:
+		return
+	result.threat_damage = float(threat.get("damage", 0.0))
+	result.threat_raw_damage = float(threat.get("raw_damage", 0.0))
+	result.threat_absorbed = float(threat.get("absorbed", 0.0))
+	result.shield_available = bool(threat.get("shield_available", false))
+	result.shield_direction = threat.get("shield_direction", Vector2.ZERO)
+	result.shield_target = threat.get("shield_target", Vector2.ZERO)
+	result.risk = _risk_for_damage(result.threat_damage)
+
+func _copy_shield_fields(source: Object, target: Object) -> void:
+	if source == null or target == null:
+		return
+	target.set("shield_available", bool(source.get("shield_available")))
+	target.set("shield_direction", source.get("shield_direction"))
+	target.set("shield_target", source.get("shield_target"))
+	target.set("threat_raw_damage", float(source.get("threat_raw_damage")))
+	target.set("threat_absorbed", float(source.get("threat_absorbed")))
 
 func _get_player_support_placements() -> Array:
 	var placements: Array = []
@@ -472,12 +556,13 @@ func _get_player_support_placements() -> Array:
 		placements.append(placement)
 	return placements
 
-func _calculate_player_damage(speed: float) -> float:
+func _calculate_player_damage(speed: float, context: Dictionary = {}) -> float:
+	if player_body == null or not is_instance_valid(player_body):
+		return 0.0
 	var total: float = 0.0
 	for property_name in ["rslot1_instance", "rslot2_instance"]:
 		var item: Node = player_body.get(property_name) as Node
-		if item != null and is_instance_valid(item) and item.has_method("calculate_damage"):
-			total += float(item.call("calculate_damage", player_body, speed))
+		total += InventoryScript.damage_for_item(player_body, item, speed, context)
 	return total
 
 func _chain_lengths() -> Array:
@@ -719,8 +804,7 @@ func _empty_result() -> Types.SimResult:
 	var result := Types.SimResult.new()
 	result.final_position = enemy_body.global_position
 	result.distance_from_player = enemy_body.global_position.distance_to(player_body.global_position)
-	result.threat_damage = _estimate_player_damage_at(enemy_body.global_position)
-	result.risk = _risk_for_damage(result.threat_damage)
+	_apply_threat_to_result(result, _evaluate_player_threat_at(enemy_body.global_position))
 	return result
 
 func _add_note(current: String, addition: String) -> String:

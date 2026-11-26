@@ -46,6 +46,9 @@ func calculate_damage(attacker: Node, speed: float) -> float:
 	# Exponential (power) curve
 	return 3.0 * atk * pow(ratio, 2.0)
 
+func calculate_damage_with_context(attacker: Node, speed: float, _context: Dictionary = {}) -> float:
+	return calculate_damage(attacker, speed)
+
 func apply_hit(attacker: Node, receiver: Node, impact_speed: float = -1.0) -> float:
 	if receiver == null or not receiver.has_method("take_damage"):
 		return 0.0

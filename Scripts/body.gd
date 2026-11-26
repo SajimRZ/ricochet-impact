@@ -80,7 +80,7 @@ func _ready() -> void:
 
 func set_turn_active(value: bool) -> void:
 	turn_active = value
-	turn_collision_count = 0
+	reset_turn_counters()
 	if _turn_outline != null:
 		_turn_outline.visible = turn_active
 	if not turn_active:
@@ -110,6 +110,18 @@ func is_launched() -> bool:
 
 func get_turn_collision_count() -> int:
 	return turn_collision_count
+
+func notify_turn_collision() -> void:
+	turn_collision_count += 1
+	for item in _get_active_attack_items():
+		if item.has_method("on_turn_collision"):
+			item.call("on_turn_collision")
+
+func reset_turn_counters() -> void:
+	turn_collision_count = 0
+	for item in _get_active_attack_items():
+		if item.has_method("reset_turn_counters"):
+			item.call("reset_turn_counters")
 
 func get_max_launch_speed() -> float:
 	return max_drag * launch_force
@@ -209,7 +221,7 @@ func _get_receiver_shield(receiver: Node) -> Node:
 		return null
 	return shield
 
-func _is_receiver_guarding(receiver: Node) -> bool:
+func _is_receiver_guarding(receiver: Node, incoming_velocity: Vector2 = Vector2.ZERO, contact_position: Variant = null) -> bool:
 	var shield := _get_receiver_shield(receiver)
 	if not is_instance_valid(shield):
 		return false
@@ -217,7 +229,7 @@ func _is_receiver_guarding(receiver: Node) -> bool:
 		return false
 	if not shield.has_method("is_hit_guarded"):
 		return false
-	return bool(shield.call("is_hit_guarded", self))
+	return bool(shield.call("is_hit_guarded", self, incoming_velocity, contact_position))
 
 func _calculate_attack_damage(impact_speed: float) -> float:
 	var total_damage: float = 0.0
@@ -233,8 +245,8 @@ func _calculate_attack_damage(impact_speed: float) -> float:
 		total_damage += float(item.call("calculate_damage", self, speed))
 	return total_damage
 
-func _apply_attack_to(receiver: Node, impact_speed: float) -> float:
-	if _is_receiver_guarding(receiver):
+func _apply_attack_to(receiver: Node, impact_speed: float, incoming_velocity: Vector2 = Vector2.ZERO, contact_position: Variant = null) -> float:
+	if _is_receiver_guarding(receiver, incoming_velocity, contact_position):
 		var shield := _get_receiver_shield(receiver)
 		if is_instance_valid(shield) and shield.has_method("consume_damage"):
 			var would_be_damage: float = _calculate_attack_damage(impact_speed)
@@ -487,7 +499,7 @@ func _physics_process(delta: float) -> void:
 		var collision: KinematicCollision2D = get_slide_collision(i)
 		var collision_normal: Vector2 = collision.get_normal()
 		if _turn_launched and turn_active and incoming.length() >= 1.0 and collision_normal.length_squared() > 0.000001 and incoming.dot(collision_normal) < 0.0:
-			turn_collision_count += 1
+			notify_turn_collision()
 		var other := collision.get_collider() as CharacterBody2D
 		if other != null and other.has_method("apply_pool_velocity") and other.has_method("is_pool_pair_resolved"):
 			hit_body = true
@@ -510,12 +522,12 @@ func _physics_process(delta: float) -> void:
 					other.call("_squash", line)
 					var impact_speed: float = relative.length()
 					if _turn_launched and turn_active:
-						var dealt_damage: float = _apply_attack_to(other, impact_speed)
+						var dealt_damage: float = _apply_attack_to(other, impact_speed, incoming, collision.get_position())
 						var dealt_direction: Vector2 = -other.velocity.normalized() if other.velocity.length() > 0.01 else Vector2.UP
 						_spawn_damage_number(other, dealt_damage, dealt_direction)
 					elif bool(other.get("_turn_launched")) and bool(other.get("turn_active")):
 						if other.has_method("_apply_attack_to"):
-							var received_damage: float = float(other.call("_apply_attack_to", self, impact_speed))
+							var received_damage: float = float(other.call("_apply_attack_to", self, impact_speed, other.velocity, collision.get_position()))
 							var received_direction: Vector2 = -velocity.normalized() if velocity.length() > 0.01 else Vector2.UP
 							_spawn_damage_number(self, received_damage, received_direction)
 					continue

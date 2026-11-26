@@ -101,6 +101,7 @@ func _process(_delta: float) -> void:
 	if _pending_plan != null:
 		_try_launch_pending()
 	elif _turn_planned and not _end_requested and bool(current_body.call("can_end_turn")):
+		_commit_shield_aim(current_body)
 		_request_end_turn(current_body)
 	_last_turn_active = active
 
@@ -163,6 +164,37 @@ func _apply_placements(placements: Array) -> void:
 			continue
 		room.call("place_support_core", get_body(), ui_slot, support.position, support.rotation)
 
+func _commit_shield_aim(current_body: CharacterBody2D) -> void:
+	if current_plan == null or not current_plan.shield_available:
+		return
+	var direction: Vector2 = current_plan.shield_direction
+	if direction.length_squared() < 0.0001:
+		if player_body != null and is_instance_valid(player_body):
+			direction = _safe_direction(player_body.global_position - current_body.global_position)
+		else:
+			direction = Vector2.RIGHT
+	var shield: Node = current_body.call("get_equipped_shield") as Node
+	if not is_instance_valid(shield):
+		return
+	if shield.has_method("is_broken") and bool(shield.call("is_broken")):
+		return
+	if shield.has_method("set_guard_direction"):
+		shield.call("set_guard_direction", direction, debug_enabled)
+		return
+	if shield.has_method("begin_aiming"):
+		shield.call("begin_aiming")
+	if shield.has_method("aim_at"):
+		shield.call("aim_at", current_body.global_position + direction * 64.0)
+	if shield.has_method("lock_aim"):
+		shield.call("lock_aim")
+	if shield.has_method("set_guard_visible"):
+		shield.call("set_guard_visible", debug_enabled)
+
+func _safe_direction(direction: Vector2) -> Vector2:
+	if direction.length_squared() < 0.0001:
+		return Vector2.RIGHT
+	return direction.normalized()
+
 func _request_end_turn(current_body: CharacterBody2D) -> void:
 	_end_requested = true
 	if room != null and room.has_method("request_end_turn"):
@@ -205,6 +237,11 @@ func get_ai_debug_state() -> Dictionary:
 		"impact_speed": planner.last_impact_speed if planner != null else -1.0,
 		"max_speed": planner.last_max_speed if planner != null else -1.0,
 		"threat_damage": current_plan.threat_damage if current_plan != null else -1.0,
+		"threat_raw_damage": current_plan.threat_raw_damage if current_plan != null else -1.0,
+		"threat_absorbed": current_plan.threat_absorbed if current_plan != null else -1.0,
+		"shield_available": current_plan.shield_available if current_plan != null else false,
+		"shield_direction": current_plan.shield_direction if current_plan != null else Vector2.ZERO,
+		"shield_target": current_plan.shield_target if current_plan != null else Vector2.ZERO,
 		"final_position": current_plan.final_position if current_plan != null else Vector2.ZERO,
 	}
 
@@ -212,7 +249,10 @@ func _update_debug_label(plan: Types.Plan) -> void:
 	if debug_label == null:
 		return
 	var behavior_name: String = "aggressive" if plan.behavior == Types.Behavior.AGGRESSIVE else "defensive"
-	var description: String = "behavior: %s\nlaunch: %.1f, %.1f\ndamage: %.1f\nimpact: %.1f | peak: %.1f\nsupports: %d/%d\nscore: %.1f\npaths: %d\n%s" % [
+	var shield_text: String = "none"
+	if plan.shield_available:
+		shield_text = "%.1f, %.1f" % [plan.shield_direction.x, plan.shield_direction.y]
+	var description: String = "behavior: %s\nlaunch: %.1f, %.1f\ndamage: %.1f\nimpact: %.1f | peak: %.1f\nsupports: %d/%d\nthreat: %.1f (raw %.1f, absorbed %.1f)\nshield: %s\nscore: %.1f\npaths: %d\n%s" % [
 		behavior_name,
 		plan.launch_velocity.x,
 		plan.launch_velocity.y,
@@ -221,6 +261,10 @@ func _update_debug_label(plan: Types.Plan) -> void:
 		plan.max_speed,
 		plan.support_hits,
 		plan.used_support_count,
+		plan.threat_damage,
+		plan.threat_raw_damage,
+		plan.threat_absorbed,
+		shield_text,
 		plan.score,
 		planner.simulation_count,
 		plan.notes,

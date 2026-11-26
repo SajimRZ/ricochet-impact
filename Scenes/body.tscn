@@ -23,6 +23,7 @@ corner_radius_bottom_left = 2
 [node name="Body" type="CharacterBody2D" unique_id=1242569567 groups=["body"]]
 script = ExtResource("1_7h43o")
 maxHP = 50.0
+Rslot1 = null
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1470071831]
 shape = SubResource("CircleShape2D_vhqrm")
