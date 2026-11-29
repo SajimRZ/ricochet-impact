@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://wbojx6p0k1e8"]
+
+[ext_resource type="Script" uid="uid://7c481g51pdbp" path="res://Scripts/thrustpad.gd" id="1_l64ma"]
+[ext_resource type="Texture2D" uid="uid://dd5llirdlv3ji" path="res://Assets/Sprites/thruster.png" id="2_5iikp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bnmmx"]
+size = Vector2(93, 12)
+
+[node name="Thrustpad" type="Node2D" unique_id=1413174926 groups=["thrustpad"]]
+visible = false
+script = ExtResource("1_l64ma")
+
+[node name="TriggerArea" type="Area2D" parent="." unique_id=672588746]
+
+[node name="TriggerShape" type="CollisionShape2D" parent="TriggerArea" unique_id=718421452]
+position = Vector2(1.5, 36)
+shape = SubResource("RectangleShape2D_bnmmx")
+one_way_collision = true
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=24799335]
+texture = ExtResource("2_5iikp")

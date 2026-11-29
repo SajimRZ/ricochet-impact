@@ -3,6 +3,8 @@ class_name AiTypes
 
 enum Behavior { AGGRESSIVE, DEFENSIVE }
 
+enum Difficulty { NIGHTMARE, HARD, NORMAL, EASY, NOVICE }
+
 class SupportPlacement:
 	var core_id: String = ""
 	var slot: int = 2
@@ -12,6 +14,10 @@ class SupportPlacement:
 	var contact_offset: float = 0.0
 	var multiplier: float = 1.3
 	var half_length: float = 50.0
+	var response_kind: String = "reflect"
+	var boost_direction: Vector2 = Vector2.UP
+	var boost_multiplier: float = 1.0
+	var max_entry_angle_degrees: float = 90.0
 
 class SimResult:
 	var points: PackedVector2Array = PackedVector2Array()
@@ -64,3 +70,5 @@ class Plan:
 	var impact_speed: float = 0.0
 	var max_speed: float = 0.0
 	var result: SimResult = null
+	var difficulty_class: String = ""
+	var difficulty_rank: int = 0

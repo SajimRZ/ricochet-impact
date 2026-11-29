@@ -11,6 +11,7 @@ const AiPlannerScript = preload("res://Scripts/ai/ai_planner.gd")
 @export var Lslot1: PackedScene = preload("res://Scenes/grasshopper.tscn")
 @export var Lslot2: PackedScene = null
 @export var tricky: bool = false
+@export_enum("Nightmare", "Hard", "Normal", "Easy", "Novice") var difficulty: int = Types.Difficulty.NIGHTMARE
 @export var debug_enabled: bool = true
 
 var _aggressive: float = 0.65
@@ -70,6 +71,7 @@ func _ready() -> void:
 	planner.configure(room, current_body, player_body, inventory, simulator)
 	planner.aggressive_probability = aggressive
 	planner.tricky = tricky
+	planner.difficulty = difficulty
 	planner.debug_enabled = debug_enabled
 	planner.rng.seed = Time.get_ticks_usec()
 	debug_label = get_node_or_null("DebugLabel") as Label
@@ -125,6 +127,7 @@ func _begin_turn() -> void:
 	planner.configure(room, current_body, player_body, inventory, simulator)
 	planner.aggressive_probability = aggressive
 	planner.tricky = tricky
+	planner.difficulty = difficulty
 	planner.debug_enabled = debug_enabled
 	planner.clear_debug()
 	var plan: Types.Plan = planner.plan(_previous_behavior_defensive)
@@ -167,12 +170,23 @@ func _apply_placements(placements: Array) -> void:
 func _commit_shield_aim(current_body: CharacterBody2D) -> void:
 	if current_plan == null or not current_plan.shield_available:
 		return
-	var direction: Vector2 = current_plan.shield_direction
+	var threat_position: Vector2 = current_plan.final_position
+	if threat_position.length_squared() < 0.0001:
+		threat_position = current_body.global_position
+	var direction: Vector2 = Vector2.ZERO
+	if planner != null and planner.has_method("predict_player_threat_source"):
+		direction = planner.call("predict_player_threat_source", threat_position)
 	if direction.length_squared() < 0.0001:
+		direction = current_plan.shield_direction
+	if direction.length_squared() < 0.0001:
+		var offsets: Array = [0.0, 28.0, -28.0, 55.0, -55.0]
+		var offset_index: int = current_plan.used_support_count % offsets.size()
+		var to_player: Vector2 = Vector2.RIGHT
 		if player_body != null and is_instance_valid(player_body):
-			direction = _safe_direction(player_body.global_position - current_body.global_position)
-		else:
-			direction = Vector2.RIGHT
+			to_player = _safe_direction(player_body.global_position - current_body.global_position)
+		direction = to_player.rotated(deg_to_rad(float(offsets[offset_index])))
+	if planner != null and planner.has_method("choose_shield_direction"):
+		direction = planner.call("choose_shield_direction", current_body.global_position, direction, current_body)
 	var shield: Node = current_body.call("get_equipped_shield") as Node
 	if not is_instance_valid(shield):
 		return
@@ -226,6 +240,9 @@ func get_ai_debug_state() -> Dictionary:
 	return {
 		"enemy_tricky": tricky,
 		"planner_tricky": planner.tricky if planner != null else false,
+		"difficulty": difficulty,
+		"difficulty_class": current_plan.difficulty_class if current_plan != null else "",
+		"difficulty_rank": current_plan.difficulty_rank if current_plan != null else -1,
 		"support_entries": inventory.support_entries.size() if inventory != null else -1,
 		"total_supports": inventory.total_available_supports() if inventory != null else -1,
 		"chain_lengths": planner._chain_lengths() if planner != null else [],
@@ -249,11 +266,15 @@ func _update_debug_label(plan: Types.Plan) -> void:
 	if debug_label == null:
 		return
 	var behavior_name: String = "aggressive" if plan.behavior == Types.Behavior.AGGRESSIVE else "defensive"
+	var difficulty_names: Array = ["Nightmare", "Hard", "Normal", "Easy", "Novice"]
+	var level_name: String = str(difficulty_names[clampi(difficulty, 0, difficulty_names.size() - 1)])
 	var shield_text: String = "none"
 	if plan.shield_available:
 		shield_text = "%.1f, %.1f" % [plan.shield_direction.x, plan.shield_direction.y]
-	var description: String = "behavior: %s\nlaunch: %.1f, %.1f\ndamage: %.1f\nimpact: %.1f | peak: %.1f\nsupports: %d/%d\nthreat: %.1f (raw %.1f, absorbed %.1f)\nshield: %s\nscore: %.1f\npaths: %d\n%s" % [
+	var description: String = "behavior: %s\nlevel: %s #%d\nlaunch: %.1f, %.1f\ndamage: %.1f\nimpact: %.1f | peak: %.1f\nsupports: %d/%d\nthreat: %.1f (raw %.1f, absorbed %.1f)\nshield: %s\nscore: %.1f\npaths: %d\n%s" % [
 		behavior_name,
+		level_name,
+		plan.difficulty_rank,
 		plan.launch_velocity.x,
 		plan.launch_velocity.y,
 		plan.damage,

@@ -18,8 +18,13 @@ extends Node2D
 
 const BODY_GROUP: String = "body"
 const SUPPORT_LIMIT_PER_CORE: int = 3
+const SUPPORT_CORE_LIMITS: Dictionary = {
+	"grasshopper": 3,
+	"thrustpad": 2,
+}
 const SUPPORT_SCENES: Dictionary = {
-	"grasshopper": preload("res://Scenes/grasshopper.tscn")
+	"grasshopper": preload("res://Scenes/grasshopper.tscn"),
+	"thrustpad": preload("res://Scenes/thrustpad.tscn")
 }
 const SUPPORT_ROTATION_STEP: float = PI / 12.0
 const ANNOUNCEMENT_HOLD_SECONDS: float = 0.6
@@ -278,14 +283,6 @@ func request_end_turn(body: CharacterBody2D) -> bool:
 	_start_turn(_turn_index + 1, false)
 	return true
 
-func get_support_counts(body: Node) -> Array:
-	var state := _get_support_state(body)
-	var counts: Array = state["counts"]
-	return [int(counts[0]), int(counts[1])]
-
-func get_support_scene(core_id: String) -> PackedScene:
-	return SUPPORT_SCENES.get(core_id) as PackedScene
-
 func is_free_support_position(world_pos: Vector2, exclude_node: Node = null) -> bool:
 	return _is_free_world_position(world_pos, exclude_node)
 
@@ -308,18 +305,35 @@ func _update_button() -> void:
 func _on_child_tree_changed(_node: Node) -> void:
 	_sync_bodies.call_deferred(false)
 
+func get_support_limit(core_id: String) -> int:
+	if SUPPORT_CORE_LIMITS.has(core_id):
+		return maxi(0, int(SUPPORT_CORE_LIMITS[core_id]))
+	return maxi(0, SUPPORT_LIMIT_PER_CORE)
+
+func get_support_counts(body: Node) -> Array:
+	var result: Array = []
+	for slot in range(2):
+		var core_id: String = ""
+		if body != null and body.has_method("get_support_core"):
+			core_id = str(body.call("get_support_core", 2 + slot))
+		result.append(0 if core_id.is_empty() else get_support_limit(core_id))
+	return result
+
+func get_support_scene(core_id: String) -> PackedScene:
+	return SUPPORT_SCENES.get(core_id) as PackedScene
+
 func _get_support_state(body: Node) -> Dictionary:
 	var key := body.get_instance_id()
 	if not _support_states.has(key):
 		_support_states[key] = {
-			"counts": [SUPPORT_LIMIT_PER_CORE, SUPPORT_LIMIT_PER_CORE],
+			"counts": get_support_counts(body),
 			"placed": {}
 		}
 	return _support_states[key]
 
 func _recharge_support(body: Node) -> void:
 	var state := _get_support_state(body)
-	state["counts"] = [SUPPORT_LIMIT_PER_CORE, SUPPORT_LIMIT_PER_CORE]
+	state["counts"] = get_support_counts(body)
 
 func _update_support_ui() -> void:
 	var can_place := _active_body != null and is_instance_valid(_active_body) and not _waiting_for_camera and not _announcing_turn
@@ -432,7 +446,7 @@ func place_support_core(body: CharacterBody2D, slot: int, world_pos: Vector2, su
 	if not placed.has(core_id):
 		placed[core_id] = []
 	var list: Array = placed[core_id]
-	if list.size() >= SUPPORT_LIMIT_PER_CORE:
+	if list.size() >= get_support_limit(core_id):
 		var oldest := list.pop_front() as Node2D
 		if is_instance_valid(oldest):
 			oldest.queue_free()

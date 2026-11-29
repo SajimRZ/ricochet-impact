@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" uid="uid://t2hksi5lko6h" path="res://Assets/Sprites/grasshopper.png" id="7_ghtex"]
 [ext_resource type="PackedScene" uid="uid://bilxrvsla8ufs" path="res://Scenes/scorpion.tscn" id="8_iniaj"]
 [ext_resource type="Texture2D" uid="uid://d2tybj6yottj4" path="res://Assets/Sprites/scorpion.png" id="9_oq3yf"]
+[ext_resource type="PackedScene" uid="uid://wbojx6p0k1e8" path="res://Scenes/thrustpad.tscn" id="12_tk7f1"]
+[ext_resource type="Texture2D" uid="uid://dd5llirdlv3ji" path="res://Assets/Sprites/thruster.png" id="13_c3tsl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ccp7d"]
 bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
@@ -333,6 +335,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_c3tsl")
 script = ExtResource("3_de0b3")
 side = "left"
 slot_index = 1
+item_scene = ExtResource("12_tk7f1")
+item_texture = ExtResource("13_c3tsl")
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots/LHCatalogSlot2" unique_id=360831486]
 layout_mode = 0

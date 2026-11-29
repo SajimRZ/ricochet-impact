@@ -57,6 +57,7 @@ var _was_idle: bool = false
 var _was_colliding: bool = false
 var turn_active: bool = false
 var _turn_launched: bool = false
+var _last_launch_speed: float = 0.0
 var turn_collision_count: int = 0
 var _pool_resolved: Dictionary = {}
 var _dying: bool = false
@@ -100,6 +101,7 @@ func launch_with_velocity(new_velocity: Vector2) -> bool:
 	if velocity.length() >= 5.0:
 		return false
 	velocity = new_velocity
+	_last_launch_speed = new_velocity.length()
 	_turn_launched = true
 	ghost.visible = false
 	queue_redraw()
@@ -107,6 +109,9 @@ func launch_with_velocity(new_velocity: Vector2) -> bool:
 
 func is_launched() -> bool:
 	return _turn_launched
+
+func get_last_launch_speed() -> float:
+	return _last_launch_speed
 
 func get_turn_collision_count() -> int:
 	return turn_collision_count
@@ -459,6 +464,7 @@ func _input(event: InputEvent) -> void:
 		elif dragging:
 			dragging = false
 			velocity = (anchor - drag_point) * launch_force
+			_last_launch_speed = velocity.length()
 			_turn_launched = true
 			ghost.visible = false
 			queue_redraw()

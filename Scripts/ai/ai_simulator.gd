@@ -21,6 +21,7 @@ var _body_rid: RID
 var _target_rid: RID
 var _query_exclusions: Array[RID] = []
 var _query_includes_target: bool = true
+var simulated_launch_speed: float = 0.0
 
 func configure(attacker: CharacterBody2D, target: CharacterBody2D, damage_callable: Callable) -> void:
 	body = attacker
@@ -63,6 +64,7 @@ func simulate(start_position: Vector2, launch_velocity: Vector2, placements: Arr
 	result.max_speed = max_speed
 	var pos: Vector2 = start_position
 	var vel: Vector2 = launch_velocity
+	simulated_launch_speed = launch_velocity.length()
 	var has_target: bool = target_body != null and is_instance_valid(target_body)
 	var simulated_target_position: Vector2 = target_body.global_position if has_target else Vector2.ZERO
 	if typeof(target_position_override) == TYPE_VECTOR2:
@@ -82,6 +84,10 @@ func simulate(start_position: Vector2, launch_velocity: Vector2, placements: Arr
 	var pending_support_normal: Vector2 = Vector2.ZERO
 	var pending_support_multiplier: float = 1.3
 	var pending_support_step: int = -1
+	var pending_support_kind: String = "reflect"
+	var pending_support_boost_direction: Vector2 = Vector2.ZERO
+	var pending_support_boost_multiplier: float = 1.0
+	var pending_support_incoming_speed: float = 0.0
 	var steps: int = mini(int(ceil(max_time / step_dt)), MAX_STEPS)
 
 	for step in range(steps):
@@ -107,6 +113,17 @@ func simulate(start_position: Vector2, launch_velocity: Vector2, placements: Arr
 			var facing: Vector2 = placement.facing.normalized()
 			if vel.dot(-facing) <= 0.0:
 				continue
+			if str(placement.response_kind) == "boost":
+				var boost_direction: Vector2 = placement.boost_direction
+				if boost_direction.length_squared() < 0.000001:
+					boost_direction = -facing
+				boost_direction = boost_direction.normalized()
+				if vel.length_squared() < 0.000001:
+					continue
+				var alignment: float = vel.normalized().dot(boost_direction)
+				var max_angle_degrees: float = maxf(0.0, placement.max_entry_angle_degrees)
+				if alignment < cos(deg_to_rad(max_angle_degrees)):
+					continue
 			var tangent: Vector2 = facing.orthogonal()
 			var half: float = maxf(1.0, placement.half_length)
 			var face_center: Vector2 = placement.position + facing * (placement.contact_offset - body_radius)
@@ -195,8 +212,13 @@ func simulate(start_position: Vector2, launch_velocity: Vector2, placements: Arr
 			pending_support_index = best_support_index
 			pending_support_normal = best_normal
 			pending_support_multiplier = 1.3 if placement == null else maxf(0.1, placement.multiplier)
+			pending_support_kind = "reflect" if placement == null else str(placement.response_kind)
+			pending_support_boost_direction = Vector2.ZERO if placement == null else placement.boost_direction
+			pending_support_boost_multiplier = 1.0 if placement == null else maxf(0.1, placement.boost_multiplier)
+			pending_support_incoming_speed = incoming_velocity.length()
 			pending_support_step = step + 1
-			support_cooldown[best_support_index] = step
+			var support_cooldown_delay: int = 10 if str(placement.response_kind) == "boost" else 0
+			support_cooldown[best_support_index] = step + support_cooldown_delay
 			pos = to
 			if record_points and (points.is_empty() or points[points.size() - 1].distance_squared_to(pos) > 1.0):
 				points.append(pos)
@@ -223,13 +245,24 @@ func simulate(start_position: Vector2, launch_velocity: Vector2, placements: Arr
 				_append_trace_event(result, step, best_kind, contact_position, best_normal, incoming_velocity, vel)
 		if pending_support_index >= 0 and step >= pending_support_step:
 			var pending_incoming_velocity: Vector2 = vel
-			vel = vel.bounce(pending_support_normal) * pending_support_multiplier
+			var trace_normal: Vector2 = pending_support_normal
+			if pending_support_kind == "boost":
+				var boost_direction: Vector2 = pending_support_boost_direction
+				if boost_direction.length_squared() < 0.000001:
+					boost_direction = -pending_support_normal
+				boost_direction = boost_direction.normalized()
+				var boost_speed: float = maxf(simulated_launch_speed, pending_support_incoming_speed)
+				vel = boost_direction * boost_speed * pending_support_boost_multiplier
+				trace_normal = -boost_direction
+			else:
+				vel = vel.bounce(pending_support_normal) * pending_support_multiplier
 			result.support_hits += 1
 			result.max_speed = maxf(result.max_speed, vel.length())
 			if record_trace:
-				_append_trace_event(result, step + 1, "support", pos, pending_support_normal, pending_incoming_velocity, vel)
+				_append_trace_event(result, step + 1, "support", pos, trace_normal, pending_incoming_velocity, vel)
 			pending_support_index = -1
 			pending_support_step = -1
+			pending_support_kind = "reflect"
 		if record_points and (points.is_empty() or points[points.size() - 1].distance_squared_to(pos) > 1.0):
 			points.append(pos)
 		if record_trace:

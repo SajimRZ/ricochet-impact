@@ -6,9 +6,14 @@ class SupportEntry:
 	var core_id: String = ""
 	var node: Node = null
 	var remaining: int = 3
+	var limit: int = 3
 	var multiplier: float = 1.3
 	var half_length: float = 50.0
 	var contact_offset: float = 0.0
+	var response_kind: String = "reflect"
+	var boost_direction: Vector2 = Vector2.UP
+	var boost_multiplier: float = 1.0
+	var max_entry_angle_degrees: float = 90.0
 
 var room: Node = null
 var body: CharacterBody2D = null
@@ -60,12 +65,23 @@ func _collect_support(slot_index: int, property: String) -> void:
 	entry.slot = slot_index
 	entry.core_id = core_id
 	entry.node = item
-	entry.remaining = _remaining_for_slot(slot_index - 2)
+	entry.limit = _limit_for_core(core_id)
+	entry.remaining = mini(_remaining_for_slot(slot_index - 2), entry.limit)
 	if item.has_method("get_bounce_multiplier"):
 		entry.multiplier = maxf(0.1, float(item.call("get_bounce_multiplier")))
 	if item.has_method("get_ai_contact_offset"):
 		var radius: float = float(body.call("get_body_radius")) if body.has_method("get_body_radius") else 32.0
 		entry.contact_offset = float(item.call("get_ai_contact_offset", radius))
+	if item.has_method("get_ai_response_kind"):
+		entry.response_kind = str(item.call("get_ai_response_kind"))
+	if item.has_method("get_ai_boost_direction"):
+		var boost_direction: Vector2 = item.call("get_ai_boost_direction")
+		if boost_direction.length_squared() > 0.000001:
+			entry.boost_direction = boost_direction.normalized()
+	if item.has_method("get_ai_boost_multiplier"):
+		entry.boost_multiplier = maxf(0.1, float(item.call("get_ai_boost_multiplier")))
+	if item.has_method("get_ai_max_entry_angle_degrees"):
+		entry.max_entry_angle_degrees = maxf(1.0, float(item.call("get_ai_max_entry_angle_degrees")))
 	if item.has_method("get_bounce_shape") and item.has_method("get_facing_direction"):
 		entry.half_length = 50.0
 	entry.half_length = _half_length_for_scene(core_id, entry.half_length)
@@ -82,6 +98,13 @@ func _remaining_for_slot(slot: int) -> int:
 		var counts: Array = room.call("get_support_counts", body)
 		if counts.size() > slot:
 			return maxi(0, int(counts[slot]))
+	return 3
+
+func _limit_for_core(core_id: String) -> int:
+	if room != null and room.has_method("get_support_limit"):
+		return maxi(0, int(room.call("get_support_limit", core_id)))
+	if core_id == "thrustpad":
+		return 2
 	return 3
 
 func _half_length_for_scene(core_id: String, fallback: float) -> float:
@@ -105,6 +128,8 @@ func scene_for(core_id: String) -> PackedScene:
 		return room.call("get_support_scene", core_id) as PackedScene
 	if core_id == "grasshopper":
 		return load("res://Scenes/grasshopper.tscn") as PackedScene
+	if core_id == "thrustpad":
+		return load("res://Scenes/thrustpad.tscn") as PackedScene
 	return null
 
 func calculate_damage(speed: float, context: Dictionary = {}) -> float:
@@ -123,14 +148,22 @@ func get_max_speed() -> float:
 func get_available_support_entries() -> Array:
 	var result: Array = []
 	for entry in support_entries:
-		if entry.remaining > 0 and scene_for(entry.core_id) != null:
+		if entry.remaining > 0 and entry.limit > 0 and scene_for(entry.core_id) != null:
 			result.append(entry)
 	return result
 
 func total_available_supports() -> int:
-	var total: int = 0
+	var core_totals: Dictionary = {}
+	var core_limits: Dictionary = {}
 	for entry in get_available_support_entries():
-		total += entry.remaining
+		core_totals[entry.core_id] = int(core_totals.get(entry.core_id, 0)) + entry.remaining
+		if not core_limits.has(entry.core_id):
+			core_limits[entry.core_id] = maxi(0, entry.limit)
+		else:
+			core_limits[entry.core_id] = mini(int(core_limits[entry.core_id]), maxi(0, entry.limit))
+	var total: int = 0
+	for core_id in core_totals.keys():
+		total += mini(int(core_totals[core_id]), int(core_limits[core_id]))
 	return total
 
 func has_multiple_support_types() -> bool:
