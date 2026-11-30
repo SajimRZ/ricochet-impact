@@ -93,6 +93,30 @@ func get_support_core_id() -> String:
 	probe.free()
 	return core_id
 
+func get_item_name() -> String:
+	if item_scene == null:
+		return ""
+	var probe := item_scene.instantiate()
+	if probe == null:
+		return ""
+	var value := ""
+	if probe.has_method("get_item_name"):
+		value = str(probe.call("get_item_name"))
+	probe.free()
+	return value
+
+func get_item_description() -> String:
+	if item_scene == null:
+		return ""
+	var probe := item_scene.instantiate()
+	if probe == null:
+		return ""
+	var value := ""
+	if probe.has_method("get_item_description"):
+		value = str(probe.call("get_item_description"))
+	probe.free()
+	return value
+
 func set_item(scene: PackedScene, texture: Texture2D) -> void:
 	item_scene = scene
 	item_texture = texture

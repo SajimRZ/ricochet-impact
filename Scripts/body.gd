@@ -42,7 +42,7 @@ var lslot2_core: String = ""
 
 @onready var ghost: Sprite2D = $Ghost
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var health_bar: ProgressBar = $HealthBar
+@onready var health_bar: Control = $HealthBar
 
 var dragging: bool = false
 var drag_point: Vector2 = Vector2.ZERO

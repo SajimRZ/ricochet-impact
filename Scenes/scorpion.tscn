@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cac5txw3xdcte" path="res://Scripts/scorpion.gd" id="1_0hx4m"]
 [ext_resource type="Texture2D" uid="uid://d2tybj6yottj4" path="res://Assets/Sprites/scorpion.png" id="2_msgnv"]
+[ext_resource type="Resource" uid="uid://7upqn2thtq2j" path="res://item_scorpion.tres" id="3_data"]
 
 [node name="Scorpion" type="Node2D" unique_id=565175924]
 script = ExtResource("1_0hx4m")
+item_data = ExtResource("3_data")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=972114986]
 texture = ExtResource("2_msgnv")

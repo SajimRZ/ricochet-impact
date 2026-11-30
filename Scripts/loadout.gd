@@ -6,8 +6,17 @@ const PLAYER_BUTTON_GAP := 20.0
 @onready var ready_button: Button = $UI/HUD/ReadyFrame/ReadyInner/ReadyButton
 @onready var catalog: Control = $UI/HUD/Catalog
 @onready var catalog_toggle: Button = $UI/HUD/CatalogToggle
+@onready var catalog_toggle_visual: Control = $UI/HUD/CatalogToggle/ToggleVisual
 @onready var right_equip_slots: Control = $UI/HUD/RightEquipSlots
 @onready var left_equip_slots: Control = $UI/HUD/LeftEquipSlots
+@onready var _right_equip_frame: Control = $UI/HUD/RightEquipBackdrop/PanelFrame
+@onready var _left_equip_frame: Control = $UI/HUD/LeftEquipBackdrop/PanelFrame
+@onready var _right_equip_tag: Control = $UI/HUD/RightEquipBackdrop/TitleTag
+@onready var _left_equip_tag: Control = $UI/HUD/LeftEquipBackdrop/TitleTag
+@onready var _right_equip_accent: Control = $UI/HUD/RightEquipBackdrop/Accent
+@onready var _left_equip_accent: Control = $UI/HUD/LeftEquipBackdrop/Accent
+@onready var _character_spotlight: Control = $CharacterSpotlight
+@onready var _core_tooltip: CoreTooltip = $UI/HUD/CoreTooltip
 
 var _catalog_open := false
 var _catalog_shown_x := 0.0
@@ -16,7 +25,16 @@ var _catalog_travel := 0.0
 var _player: Node2D
 var _player_shown_x := 0.0
 var _player_hidden_x := 0.0
+var _spotlight_shown_x := 0.0
+var _spotlight_hidden_x := 0.0
 var _catalog_tween: Tween
+var _equip_tween: Tween
+var _catalog_slots_tween: Tween
+var _equip_backdrop_tween: Tween
+var _catalog_slot_panels: Array[Control] = []
+var _hover_slot: LoadoutSlot = null
+var _hover_timer: Timer = null
+var _drag_in_progress := false
 
 func _ready() -> void:
 	_catalog_shown_x = catalog.position.x
@@ -25,7 +43,14 @@ func _ready() -> void:
 	catalog.position = Vector2(_catalog_hidden_x, catalog.position.y)
 	right_equip_slots.visible = false
 	left_equip_slots.visible = false
-	catalog_toggle.text = ">"
+	_set_equip_backdrop_alpha(0.0)
+	catalog_toggle.text = ""
+	_sync_catalog_toggle_visual()
+	_catalog_slot_panels = _get_catalog_slot_panels()
+	for panel in _catalog_slot_panels:
+		panel.modulate.a = 0.0
+		panel.scale = Vector2(0.82, 0.82)
+		_set_panel_pivot(panel)
 	if not catalog_toggle.pressed.is_connected(_on_catalog_toggle_pressed):
 		catalog_toggle.pressed.connect(_on_catalog_toggle_pressed)
 	Game.mount_player(self, player_anchor.position)
@@ -33,6 +58,9 @@ func _ready() -> void:
 	_player_shown_x = _player.position.x
 	_player_hidden_x = _player_shown_x - _catalog_travel + PLAYER_BUTTON_GAP
 	_player.position = Vector2(_player_hidden_x, _player.position.y)
+	_spotlight_shown_x = _character_spotlight.position.x
+	_spotlight_hidden_x = _spotlight_shown_x - _catalog_travel + PLAYER_BUTTON_GAP
+	_character_spotlight.position.x = _spotlight_hidden_x
 	var body := Game.get_player_body()
 	if body != null:
 		body.set_turn_active(false)
@@ -41,40 +69,152 @@ func _ready() -> void:
 		body.call("equip_support_core", 2, "")
 		body.call("equip_support_core", 3, "")
 		Game.capture_player_loadout()
+	_hover_timer = Timer.new()
+	_hover_timer.name = "ItemInfoHoverTimer"
+	_hover_timer.one_shot = true
+	_hover_timer.wait_time = 1.0
+	_hover_timer.timeout.connect(_on_item_info_hover_timeout)
+	add_child(_hover_timer)
 	for slot in find_children("*", "LoadoutSlot", true, false):
 		var loadout_slot := slot as LoadoutSlot
 		if not loadout_slot.item_dropped.is_connected(_on_slot_item_dropped):
 			loadout_slot.item_dropped.connect(_on_slot_item_dropped)
 		if not loadout_slot.item_cleared.is_connected(_on_slot_item_cleared):
 			loadout_slot.item_cleared.connect(_on_slot_item_cleared)
+		if loadout_slot.slot_kind == "catalog":
+			loadout_slot.mouse_entered.connect(_on_catalog_slot_mouse_entered.bind(loadout_slot))
+			loadout_slot.mouse_exited.connect(_on_catalog_slot_mouse_exited.bind(loadout_slot))
 	ready_button.pressed.connect(_on_ready_pressed)
 	ready_button.grab_focus()
 
+func _notification(what: int) -> void:
+	if what == Node.NOTIFICATION_DRAG_BEGIN:
+		_drag_in_progress = true
+		_hide_item_info(true)
+	elif what == Node.NOTIFICATION_DRAG_END:
+		_drag_in_progress = false
+
 func _on_catalog_toggle_pressed() -> void:
 	_catalog_open = not _catalog_open
+	_hide_item_info(true)
+	_tween_equip_backdrop(_catalog_open)
 	if _catalog_tween != null and _catalog_tween.is_valid():
 		_catalog_tween.kill()
+	if _equip_tween != null and _equip_tween.is_valid():
+		_equip_tween.kill()
+	if _catalog_slots_tween != null and _catalog_slots_tween.is_valid():
+		_catalog_slots_tween.kill()
 	var catalog_x := _catalog_shown_x if _catalog_open else _catalog_hidden_x
 	var player_x := _player_shown_x if _catalog_open else _player_hidden_x
+	var spotlight_x := _spotlight_shown_x if _catalog_open else _spotlight_hidden_x
 	_catalog_tween = create_tween()
 	_catalog_tween.set_trans(Tween.TRANS_CUBIC)
 	_catalog_tween.set_ease(Tween.EASE_OUT)
 	_catalog_tween.tween_property(catalog, "position:x", catalog_x, 0.35)
 	if is_instance_valid(_player):
 		_catalog_tween.parallel().tween_property(_player, "position:x", player_x, 0.35)
+	if is_instance_valid(_character_spotlight):
+		_catalog_tween.parallel().tween_property(_character_spotlight, "position:x", spotlight_x, 0.35)
 	_catalog_tween.finished.connect(_on_catalog_slide_finished)
-	catalog_toggle.text = "<" if _catalog_open else ">"
+	catalog_toggle.text = ""
+	_sync_catalog_toggle_visual()
 	if not _catalog_open:
-		right_equip_slots.visible = false
-		left_equip_slots.visible = false
+		_equip_tween = _animate_panels(_get_equip_panels(), false, 0.07)
+		_catalog_slots_tween = _animate_panels(_catalog_slot_panels, false, 0.025)
 
+
+func _sync_catalog_toggle_visual() -> void:
+	if catalog_toggle_visual != null:
+		catalog_toggle_visual.set("open", _catalog_open)
 func _on_catalog_slide_finished() -> void:
 	if not _catalog_open:
 		return
-	right_equip_slots.visible = true
-	left_equip_slots.visible = true
+	if _catalog_slots_tween != null and _catalog_slots_tween.is_valid():
+		_catalog_slots_tween.kill()
+	if _equip_tween != null and _equip_tween.is_valid():
+		_equip_tween.kill()
+	_catalog_slots_tween = _animate_panels(_catalog_slot_panels, true, 0.035)
+	_equip_tween = _animate_panels(_get_equip_panels(), true, 0.1)
+
+func _get_equip_backdrop_parts() -> Array[Control]:
+	var parts: Array[Control] = []
+	for part in [_right_equip_frame, _left_equip_frame, _right_equip_tag, _left_equip_tag, _right_equip_accent, _left_equip_accent]:
+		if part != null and is_instance_valid(part):
+			parts.append(part)
+	return parts
+
+func _set_equip_backdrop_alpha(alpha: float) -> void:
+	for part in _get_equip_backdrop_parts():
+		part.modulate.a = alpha
+
+func _tween_equip_backdrop(opened: bool) -> void:
+	if _equip_backdrop_tween != null and _equip_backdrop_tween.is_valid():
+		_equip_backdrop_tween.kill()
+	_equip_backdrop_tween = create_tween()
+	_equip_backdrop_tween.set_trans(Tween.TRANS_CUBIC)
+	_equip_backdrop_tween.set_ease(Tween.EASE_OUT)
+	for part in _get_equip_backdrop_parts():
+		_equip_backdrop_tween.parallel().tween_property(part, "modulate:a", 1.0 if opened else 0.0, 0.15)
+
+func _get_equip_panels() -> Array[Control]:
+	var panels: Array[Control] = []
+	if right_equip_slots != null:
+		panels.append(right_equip_slots)
+	if left_equip_slots != null:
+		panels.append(left_equip_slots)
+	return panels
+
+func _get_catalog_slot_panels() -> Array[Control]:
+	var panels: Array[Control] = []
+	var right_slots := get_node_or_null("UI/HUD/Catalog/RightCatalogColumn/Slots") as Container
+	var left_slots := get_node_or_null("UI/HUD/Catalog/LeftCatalogColumn/Slots") as Container
+	for column in [right_slots, left_slots]:
+		if column == null:
+			continue
+		for child in column.get_children():
+			if child is Control:
+				panels.append(child as Control)
+	return panels
+
+func _set_panel_pivot(panel: Control) -> void:
+	var size := panel.size
+	if size.x <= 0.0 or size.y <= 0.0:
+		size = panel.custom_minimum_size
+	panel.pivot_offset = size * 0.5
+
+func _animate_panels(panels: Array[Control], appear: bool, stagger: float) -> Tween:
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.set_trans(Tween.TRANS_BACK)
+	tween.set_ease(Tween.EASE_OUT if appear else Tween.EASE_IN)
+	var last_index := maxi(panels.size() - 1, 0)
+	for index in range(panels.size()):
+		var panel := panels[index]
+		if panel == null or not is_instance_valid(panel):
+			continue
+		_set_panel_pivot(panel)
+		var order := index if appear else last_index - index
+		var delay := float(order) * stagger
+		if appear:
+			panel.visible = true
+			panel.modulate.a = 0.0
+			panel.scale = Vector2(0.82, 0.82)
+		else:
+			panel.modulate.a = 1.0
+			panel.scale = Vector2.ONE
+		tween.tween_property(panel, "modulate:a", 1.0 if appear else 0.0, 0.18).set_delay(delay)
+		tween.tween_property(panel, "scale", Vector2.ONE if appear else Vector2(0.82, 0.82), 0.24).set_delay(delay)
+	if not appear:
+		tween.finished.connect(_hide_panels.bind(panels))
+	return tween
+
+func _hide_panels(panels: Array[Control]) -> void:
+	for panel in panels:
+		if is_instance_valid(panel):
+			panel.visible = false
 
 func _on_slot_item_dropped(slot: LoadoutSlot, scene: PackedScene, source: LoadoutSlot) -> void:
+	_hide_item_info(true)
 	if scene == null:
 		return
 	var body := Game.get_player_body()
@@ -90,6 +230,7 @@ func _on_slot_item_dropped(slot: LoadoutSlot, scene: PackedScene, source: Loadou
 	Game.capture_player_loadout()
 
 func _on_slot_item_cleared(slot: LoadoutSlot, _scene: PackedScene) -> void:
+	_hide_item_info(true)
 	if slot == null or slot.slot_kind != "equip":
 		return
 	var body := Game.get_player_body()
@@ -100,6 +241,38 @@ func _on_slot_item_cleared(slot: LoadoutSlot, _scene: PackedScene) -> void:
 	else:
 		body.call("equip_slot", slot.slot_index, null)
 	Game.capture_player_loadout()
+
+func _on_catalog_slot_mouse_entered(slot: LoadoutSlot) -> void:
+	if not _catalog_open or slot == null or _drag_in_progress:
+		return
+	_hide_item_info(true)
+	_hover_slot = slot
+	_hover_timer.start()
+
+func _on_catalog_slot_mouse_exited(slot: LoadoutSlot) -> void:
+	if _hover_slot == slot:
+		_hide_item_info()
+
+func _on_item_info_hover_timeout() -> void:
+	var slot := _hover_slot
+	if slot == null or not is_instance_valid(slot) or not _catalog_open or _drag_in_progress:
+		return
+	var info_name := slot.get_item_name()
+	var description := slot.get_item_description()
+	if info_name.is_empty() and description.is_empty():
+		return
+	if _core_tooltip == null or not is_instance_valid(_core_tooltip):
+		return
+	_core_tooltip.set_item_info(info_name, description, slot.side)
+	_core_tooltip.anchor_to_button(slot.get_global_rect())
+	_core_tooltip.show_tooltip()
+
+func _hide_item_info(immediate: bool = false) -> void:
+	_hover_slot = null
+	if _hover_timer != null and is_instance_valid(_hover_timer):
+		_hover_timer.stop()
+	if _core_tooltip != null and is_instance_valid(_core_tooltip):
+		_core_tooltip.hide_tooltip(immediate)
 
 func _on_ready_pressed() -> void:
 	Game.go_to_room()

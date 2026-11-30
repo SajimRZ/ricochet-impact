@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LoadoutItemData" format=3 uid="uid://dfe2auyxyv36i"]
+
+[ext_resource type="Script" uid="uid://cwr2rlti81ksj" path="res://Scripts/loadout_item_data.gd" id="1_6pjjc"]
+
+[resource]
+script = ExtResource("1_6pjjc")
+name = "Shield"
+description = "A frontal guard that absorbs incoming hits until its damage threshold breaks, then recovers next turn."

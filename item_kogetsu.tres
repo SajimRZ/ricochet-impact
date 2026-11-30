@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LoadoutItemData" format=3 uid="uid://ce8luyawdj01d"]
+
+[ext_resource type="Script" uid="uid://cwr2rlti81ksj" path="res://Scripts/loadout_item_data.gd" id="1_bchek"]
+
+[resource]
+script = ExtResource("1_bchek")
+name = "Kogetsu"
+description = "A speed-scaling attack core. Damage grows with launch speed, reaching 3x Attack at full power."

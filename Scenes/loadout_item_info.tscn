@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://b5sq14imwn41j"]
+
+[ext_resource type="Script" uid="uid://ds0fjkaribc6b" path="res://Scripts/loadout_item_info.gd" id="1_vdej8"]
+[ext_resource type="FontFile" uid="uid://drk7htfo57jg2" path="res://ui/fonts/BarlowCondensed-BlackItalic.ttf" id="2_font"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_name"]
+font = ExtResource("2_font")
+font_size = 22
+font_color = Color(0.91764706, 0.9647059, 1, 1)
+outline_color = Color(0, 0, 0, 1)
+outline_size = 7
+
+[node name="ItemInfoPanel" type="Control" unique_id=107242102]
+z_index = 100
+z_as_relative = false
+custom_minimum_size = Vector2(270, 270)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_vdej8")
+fill_color = Color(0.0627451, 0.09019608, 0.14117648, 1)
+accent_color = Color(0.29411766, 0.89411765, 0.8392157, 1)
+outline_color = Color(0.9607843, 0.972549, 1, 1)
+cut_corners = true
+
+[node name="NameLabel" type="Label" parent="." unique_id=1876521360]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 64.0
+label_settings = SubResource("LabelSettings_name")
+autowrap_mode = 2
+
+[node name="DescriptionLabel" type="Label" parent="." unique_id=303190745]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 74.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(0.67058825, 0.76862746, 0.8392157, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2

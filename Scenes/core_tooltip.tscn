@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://q8bitssmnbw2"]
+
+[ext_resource type="Script" uid="uid://hbhfvht8h323" path="res://Scripts/core_tooltip.gd" id="1_rsdi1"]
+[ext_resource type="Script" uid="uid://bmyhnwq8rlmsi" path="res://Scripts/core_tooltip_plate.gd" id="2_dat32"]
+
+[node name="CoreTooltip" type="Control" unique_id=1450461420]
+visible = false
+z_index = 20
+z_as_relative = false
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_rsdi1")
+
+[node name="DescriptionPlate" type="Control" parent="." unique_id=1221849526]
+z_index = 20
+z_as_relative = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_dat32")
+outline_alpha = 0.0
+
+[node name="DescriptionLabel" type="Label" parent="DescriptionPlate" unique_id=498281471]
+layout_mode = 0
+autowrap_mode = 2
+
+[node name="NamePlate" type="Control" parent="." unique_id=1726711096]
+z_index = 20
+z_as_relative = false
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("2_dat32")
+accent_width = 2.0
+outline_alpha = 0.0
+
+[node name="NameLabel" type="Label" parent="NamePlate" unique_id=1478494874]
+layout_mode = 0

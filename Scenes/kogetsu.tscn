@@ -2,9 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://bkd07dmofbohc" path="res://Assets/Sprites/kogetsu.png" id="1_kogetsu"]
 [ext_resource type="Script" uid="uid://nxo60bortsf2" path="res://Scripts/kogetsu.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://ce8luyawdj01d" path="res://item_kogetsu.tres" id="2_data"]
 
 [node name="Kogetsu" type="Node2D" unique_id=1753873002]
 script = ExtResource("1_script")
+item_data = ExtResource("2_data")
 Preview_offset = Vector2(-106, -64)
 Frame_offset = Vector2(-16, 0)
 

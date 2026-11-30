@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dtcg0lt6ibjjb" path="res://Scripts/shield.gd" id="1_oux8c"]
 [ext_resource type="Texture2D" uid="uid://dnjk8lwhqo54t" path="res://Assets/Sprites/sld1.png" id="2_afmmn"]
+[ext_resource type="Resource" uid="uid://dfe2auyxyv36i" path="res://item_shield.tres" id="3_data"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v0uwj"]
 size = Vector2(50, 10)
 
 [node name="Shield" type="Node2D" unique_id=276160202]
 script = ExtResource("1_oux8c")
+item_data = ExtResource("3_data")
 damage_threshold = 80.0
 Preview_offset = Vector2(48, 64)
 Frame_offset = Vector2(64, 82)

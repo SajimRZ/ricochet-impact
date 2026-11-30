@@ -1,5 +1,13 @@
 extends Node2D
 
+@export var item_data: LoadoutItemData
+
+func get_item_name() -> String:
+	return item_data.name if item_data != null else ""
+
+func get_item_description() -> String:
+	return item_data.description if item_data != null else ""
+
 signal activated(body: Node2D)
 
 @export var Preview_offset: Vector2 = Vector2(-94, -64)

@@ -2,163 +2,113 @@
 
 [ext_resource type="Script" uid="uid://bvjvd3amr0cat" path="res://Scripts/loadout.gd" id="1_ckve3"]
 [ext_resource type="PackedScene" uid="uid://bcy5du0kt13gs" path="res://Scenes/camera_2d.tscn" id="2_av1ox"]
+[ext_resource type="Script" uid="uid://bj62m6q5qtp5e" path="res://ui/shapes/ShardBackground.gd" id="3_50u5h"]
 [ext_resource type="Script" uid="uid://c8ek1v5cejoqe" path="res://Scripts/loadout_slot.gd" id="3_de0b3"]
+[ext_resource type="Script" uid="uid://d0qywhaq3ut6g" path="res://ui/shapes/PersonaShardBackground.gd" id="3_persona"]
 [ext_resource type="PackedScene" uid="uid://bkd50qr20pdx" path="res://Scenes/kogetsu.tscn" id="4_hx4cf"]
 [ext_resource type="Texture2D" uid="uid://bkd07dmofbohc" path="res://Assets/Sprites/kogetsu.png" id="5_77gjt"]
 [ext_resource type="PackedScene" uid="uid://p21spqinh8jy" path="res://Scenes/shield.tscn" id="6_77gjt"]
 [ext_resource type="PackedScene" uid="uid://cq1bt6qofosik" path="res://Scenes/grasshopper.tscn" id="6_ghscene"]
 [ext_resource type="Texture2D" uid="uid://dnjk8lwhqo54t" path="res://Assets/Sprites/sld1.png" id="7_ccp7d"]
 [ext_resource type="Texture2D" uid="uid://t2hksi5lko6h" path="res://Assets/Sprites/grasshopper.png" id="7_ghtex"]
+[ext_resource type="FontFile" uid="uid://drk7htfo57jg2" path="res://ui/fonts/BarlowCondensed-BlackItalic.ttf" id="7_s5ga4"]
+[ext_resource type="Script" uid="uid://bcun7qkmojsn7" path="res://ui/shapes/SlotVisual.gd" id="8_ey0lv"]
 [ext_resource type="PackedScene" uid="uid://bilxrvsla8ufs" path="res://Scenes/scorpion.tscn" id="8_iniaj"]
 [ext_resource type="Texture2D" uid="uid://d2tybj6yottj4" path="res://Assets/Sprites/scorpion.png" id="9_oq3yf"]
 [ext_resource type="PackedScene" uid="uid://wbojx6p0k1e8" path="res://Scenes/thrustpad.tscn" id="12_tk7f1"]
 [ext_resource type="Texture2D" uid="uid://dd5llirdlv3ji" path="res://Assets/Sprites/thruster.png" id="13_c3tsl"]
+[ext_resource type="Script" uid="uid://cfoedicb3xihw" path="res://ui/shapes/SlantedFrame.gd" id="15_ey0lv"]
+[ext_resource type="Script" uid="uid://dvbn86vp54gax" path="res://ui/shapes/ReadyButtonVisual.gd" id="18_readyv"]
+[ext_resource type="Script" uid="uid://b6ddy75pcah4r" path="res://ui/shapes/CatalogToggleVisual.gd" id="19_togv"]
+[ext_resource type="Script" uid="uid://d08xy4bl8vwmn" path="res://ui/shapes/CharacterSpotlight.gd" id="20_spot"]
+[ext_resource type="PackedScene" uid="uid://q8bitssmnbw2" path="res://Scenes/core_tooltip.tscn" id="21_gjl65"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ccp7d"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.47058824, 0.8392157, 0.627451, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xukwr"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iniaj"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.47058824, 0.8392157, 0.627451, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="LabelSettings" id="LabelSettings_c3tsl"]
+font = ExtResource("7_s5ga4")
+font_size = 17
+font_color = Color(0.95686275, 0.96862745, 1, 1)
+outline_size = 8
+outline_color = Color(0.007843138, 0.03137255, 0.047058824, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oq3yf"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.47058824, 0.8392157, 0.627451, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_16gqx"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tk7f1"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.47058824, 0.8392157, 0.627451, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gjl65"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c3tsl"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.47058824, 0.8392157, 0.627451, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s5ga4"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_50u5h"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.47058824, 0.8392157, 0.627451, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ah3oj"]
-bg_color = Color(0.09019608, 0.4392157, 0.1882353, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s5ga4"]
-bg_color = Color(0.12156863, 0.5411765, 0.23137255, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ey0lv"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.81960785, 0.4, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k4jtj"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.81960785, 0.4, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xukwr"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.81960785, 0.4, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_16gqx"]
-bg_color = Color(0.08627451, 0.13725491, 0.18039216, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.81960785, 0.4, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fqblj"]
-bg_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gjl65"]
-bg_color = Color(0.54509807, 0.8784314, 0.56078434, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ubn62"]
-bg_color = Color(0.15686275, 0.6627451, 0.2901961, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rj0sm"]
-bg_color = Color(0.12156863, 0.5411765, 0.23137255, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_n8vdj"]
-font_size = 30
-outline_size = 3
+[sub_resource type="LabelSettings" id="LabelSettings_xukwr"]
+font = ExtResource("7_s5ga4")
+font_size = 17
+font_color = Color(0.98785657, 0.99117845, 0.9999998, 1)
+outline_size = 8
 outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ah3oj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ubn62"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rj0sm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ready"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_k4jtj"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_16gqx"]
+font = ExtResource("7_s5ga4")
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n8vdj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mxe88"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fqblj"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_gjl65"]
+font = ExtResource("7_s5ga4")
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_eixmp"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_38ug4"]
 
 [node name="Loadout" type="Node2D" unique_id=2015432102]
 script = ExtResource("1_ckve3")
+
+[node name="ShardBackground" type="Control" parent="." unique_id=2132885390]
+z_index = -100
+z_as_relative = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("3_50u5h")
+
+[node name="PersonaShardBackground" type="Control" parent="." unique_id=2132885391]
+visible = false
+z_index = -100
+z_as_relative = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("3_persona")
+
+[node name="CharacterSpotlight" type="Control" parent="." unique_id=208065979]
+z_index = -50
+layout_mode = 3
+anchors_preset = 0
+offset_left = 470.0
+offset_top = 160.0
+offset_right = 810.0
+offset_bottom = 560.0
+mouse_filter = 2
+script = ExtResource("20_spot")
 
 [node name="PlayerAnchor" type="Node2D" parent="." unique_id=208065980]
 position = Vector2(640, 360)
@@ -188,22 +138,78 @@ offset_right = 325.0
 offset_bottom = 623.0
 mouse_filter = 2
 
+[node name="CatalogBackdrop" type="Panel" parent="UI/HUD/Catalog" unique_id=329922813]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_xukwr")
+
+[node name="DrawerFrame" type="Control" parent="UI/HUD/Catalog/CatalogBackdrop" unique_id=902412345]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("15_ey0lv")
+cut_corners = true
+
+[node name="Accent" type="ColorRect" parent="UI/HUD/Catalog/CatalogBackdrop" unique_id=502121032]
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(0.29411766, 0.8901961, 0.7647059, 1)
+
+[node name="RightTitleTag" type="Control" parent="UI/HUD/Catalog" unique_id=2127011607]
+anchors_preset = 0
+offset_right = 120.0
+offset_bottom = 47.0
+offset_transform_enabled = true
+offset_transform_rotation = -0.06981317
+mouse_filter = 2
+script = ExtResource("15_ey0lv")
+fill_color = Color(0.18431373, 0.9019608, 0.8392157, 1)
+accent_color = Color(0.95686275, 0.96862745, 1, 1)
+outline_color = Color(0.02745098, 0.03529412, 0.05882353, 1)
+shadow_offset = Vector2(4, 4)
+cut_corners = true
+
+[node name="LeftTitleTag" type="Control" parent="UI/HUD/Catalog" unique_id=687181009]
+anchors_preset = 0
+offset_left = 160.0
+offset_right = 280.0
+offset_bottom = 47.0
+offset_transform_enabled = true
+offset_transform_rotation = -0.06981317
+mouse_filter = 2
+script = ExtResource("15_ey0lv")
+fill_color = Color(1, 0.7019608, 0.2784314, 1)
+accent_color = Color(0.95686275, 0.96862745, 1, 1)
+outline_color = Color(0.02745098, 0.03529412, 0.05882353, 1)
+shadow_offset = Vector2(4, 4)
+cut_corners = true
+
 [node name="RightCatalogColumn" type="VBoxContainer" parent="UI/HUD/Catalog" unique_id=756492102]
 custom_minimum_size = Vector2(140, 316)
 layout_mode = 0
-offset_right = 140.0
+offset_left = 12.0
+offset_right = 152.0
 offset_bottom = 337.0
 theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Title" type="Label" parent="UI/HUD/Catalog/RightCatalogColumn" unique_id=1177624420]
-custom_minimum_size = Vector2(90, 36)
+custom_minimum_size = Vector2(110, 47)
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_colors/font_color = Color(0.9098039, 1, 0.94509804, 1)
+offset_transform_enabled = true
+offset_transform_position = Vector2(-4, 0)
+offset_transform_rotation = -0.06981317
+theme_override_colors/font_color = Color(0.95686275, 0.96862745, 1, 1)
 theme_override_font_sizes/font_size = 14
-text = "Combat
- Cores"
+text = "COMBAT CORES"
+label_settings = SubResource("LabelSettings_c3tsl")
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -211,17 +217,27 @@ autowrap_mode = 2
 [node name="Slots" type="VBoxContainer" parent="UI/HUD/Catalog/RightCatalogColumn" unique_id=1462918256]
 custom_minimum_size = Vector2(0, 286)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 16
 alignment = 1
 
 [node name="RHCatalogSlot1" type="Panel" parent="UI/HUD/Catalog/RightCatalogColumn/Slots" unique_id=400375236]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_ccp7d")
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_16gqx")
 script = ExtResource("3_de0b3")
 item_scene = ExtResource("4_hx4cf")
 item_texture = ExtResource("5_77gjt")
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/Catalog/RightCatalogColumn/Slots/RHCatalogSlot1" unique_id=997756512]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/Catalog/RightCatalogColumn/Slots/RHCatalogSlot1" unique_id=890527399]
 layout_mode = 1
@@ -238,12 +254,21 @@ stretch_mode = 4
 [node name="RHCatalogSlot2" type="Panel" parent="UI/HUD/Catalog/RightCatalogColumn/Slots" unique_id=1385414535]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_iniaj")
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gjl65")
 script = ExtResource("3_de0b3")
 slot_index = 1
 item_scene = ExtResource("6_77gjt")
 item_texture = ExtResource("7_ccp7d")
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/Catalog/RightCatalogColumn/Slots/RHCatalogSlot2" unique_id=1290420105]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/Catalog/RightCatalogColumn/Slots/RHCatalogSlot2" unique_id=759269486]
 layout_mode = 0
@@ -259,12 +284,21 @@ stretch_mode = 4
 [node name="RHCatalogSlot3" type="Panel" parent="UI/HUD/Catalog/RightCatalogColumn/Slots" unique_id=1960914158]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_oq3yf")
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_s5ga4")
 script = ExtResource("3_de0b3")
 slot_index = 2
 item_scene = ExtResource("8_iniaj")
 item_texture = ExtResource("9_oq3yf")
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/Catalog/RightCatalogColumn/Slots/RHCatalogSlot3" unique_id=1611236246]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/Catalog/RightCatalogColumn/Slots/RHCatalogSlot3" unique_id=637437721]
 layout_mode = 1
@@ -284,18 +318,22 @@ stretch_mode = 4
 custom_minimum_size = Vector2(140, 316)
 layout_mode = 0
 offset_left = 160.0
-offset_right = 160.0
+offset_right = 288.0
 offset_bottom = 316.0
 theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Title" type="Label" parent="UI/HUD/Catalog/LeftCatalogColumn" unique_id=14766666]
-custom_minimum_size = Vector2(90, 36)
+custom_minimum_size = Vector2(110, 47)
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_colors/font_color = Color(0.9098039, 1, 0.94509804, 1)
+offset_transform_enabled = true
+offset_transform_position = Vector2(-4, 0)
+offset_transform_rotation = -0.06981317
+theme_override_colors/font_color = Color(0.95686275, 0.96862745, 1, 1)
 theme_override_font_sizes/font_size = 14
-text = "Support Cores"
+text = "SUPPORT CORES"
+label_settings = SubResource("LabelSettings_xukwr")
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -303,18 +341,29 @@ autowrap_mode = 2
 [node name="Slots" type="VBoxContainer" parent="UI/HUD/Catalog/LeftCatalogColumn" unique_id=290089579]
 custom_minimum_size = Vector2(0, 286)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 16
 alignment = 1
 
 [node name="LHCatalogSlot1" type="Panel" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots" unique_id=665934757]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_tk7f1")
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_ah3oj")
 script = ExtResource("3_de0b3")
 side = "left"
 item_scene = ExtResource("6_ghscene")
 item_texture = ExtResource("7_ghtex")
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots/LHCatalogSlot1" unique_id=1924501336]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+accent_color = Color(1, 0.7019608, 0.2784314, 1)
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots/LHCatalogSlot1" unique_id=1673143309]
 layout_mode = 0
@@ -330,13 +379,23 @@ stretch_mode = 4
 [node name="LHCatalogSlot2" type="Panel" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots" unique_id=1722900390]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_c3tsl")
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_ubn62")
 script = ExtResource("3_de0b3")
 side = "left"
 slot_index = 1
 item_scene = ExtResource("12_tk7f1")
 item_texture = ExtResource("13_c3tsl")
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots/LHCatalogSlot2" unique_id=880618914]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+accent_color = Color(1, 0.7019608, 0.2784314, 1)
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots/LHCatalogSlot2" unique_id=360831486]
 layout_mode = 0
@@ -349,14 +408,24 @@ offset_bottom = -6.0
 mouse_filter = 2
 stretch_mode = 4
 
-[node name="LHCatalogSlot3" type="Panel" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots" unique_id=1711032015]
+[node name="LHCatalogSlot3" type="Panel" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots" unique_id=1600712395]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_50u5h")
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_rj0sm")
 script = ExtResource("3_de0b3")
 side = "left"
 slot_index = 2
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots/LHCatalogSlot3" unique_id=1750915816]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+accent_color = Color(1, 0.7019608, 0.2784314, 1)
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/Catalog/LeftCatalogColumn/Slots/LHCatalogSlot3" unique_id=1302320149]
 layout_mode = 0
@@ -372,36 +441,102 @@ stretch_mode = 4
 [node name="CatalogToggle" type="Button" parent="UI/HUD" unique_id=2010354369]
 layout_mode = 0
 offset_top = 203.0
-offset_right = 22.0
+offset_right = 34.0
 offset_bottom = 506.0
-tooltip_text = "Toggle catalog"
-theme_override_colors/font_color = Color(0.9098039, 1, 0.94509804, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_ccp7d")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_ah3oj")
-theme_override_styles/hover = SubResource("StyleBoxFlat_s5ga4")
-text = ">"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ready")
+flat = true
+
+[node name="ToggleVisual" type="Control" parent="UI/HUD/CatalogToggle" unique_id=2010354370]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("19_togv")
+
+[node name="RightEquipBackdrop" type="Panel" parent="UI/HUD" unique_id=1854501136]
+layout_mode = 0
+offset_left = 736.0
+offset_top = 221.0
+offset_right = 914.0
+offset_bottom = 567.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_k4jtj")
+
+[node name="PanelFrame" type="Control" parent="UI/HUD/RightEquipBackdrop" unique_id=6859160]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("15_ey0lv")
+cut_corners = true
+
+[node name="TitleTag" type="Control" parent="UI/HUD/RightEquipBackdrop" unique_id=40403457]
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 168.0
+offset_bottom = 33.0
+rotation = -0.06981317
+pivot_offset = Vector2(72, 16)
+mouse_filter = 2
+script = ExtResource("15_ey0lv")
+fill_color = Color(0.18431373, 0.9019608, 0.8392157, 1)
+accent_color = Color(0.95686275, 0.96862745, 1, 1)
+outline_color = Color(0.02745098, 0.03529412, 0.05882353, 1)
+shadow_offset = Vector2(4, 4)
+cut_corners = true
+
+[node name="Accent" type="ColorRect" parent="UI/HUD/RightEquipBackdrop" unique_id=166139777]
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(0.45882353, 0.9490196, 0.8392157, 1)
 
 [node name="RightEquipSlots" type="VBoxContainer" parent="UI/HUD" unique_id=681865647]
-custom_minimum_size = Vector2(128, 274)
+custom_minimum_size = Vector2(142, 322)
 layout_mode = 0
-offset_left = 754.0
-offset_top = 243.0
-offset_right = 882.0
-offset_bottom = 517.0
+offset_left = 748.0
+offset_top = 233.0
+offset_right = 902.0
+offset_bottom = 555.0
 theme_override_constants/separation = 18
 metadata/_edit_group_ = true
 
 [node name="Label" type="Label" parent="UI/HUD/RightEquipSlots" unique_id=2136503173]
+custom_minimum_size = Vector2(164, 30)
 layout_mode = 2
-text = "Combat Cores"
+offset_transform_enabled = true
+offset_transform_position = Vector2(-4, -10)
+offset_transform_rotation = -0.06981317
+theme_override_colors/font_color = Color(0.95686275, 0.96862745, 1, 1)
+text = "COMBAT SLOTS"
+label_settings = SubResource("LabelSettings_16gqx")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="RSlot1" type="Panel" parent="UI/HUD/RightEquipSlots" unique_id=1613885833]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_ey0lv")
+offset_transform_enabled = true
+offset_transform_visual_only = false
+theme_override_styles/panel = SubResource("StyleBoxEmpty_n8vdj")
 script = ExtResource("3_de0b3")
 slot_kind = "equip"
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/RightEquipSlots/RSlot1" unique_id=324641163]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/RightEquipSlots/RSlot1" unique_id=444887881]
 layout_mode = 1
@@ -420,10 +555,22 @@ stretch_mode = 4
 [node name="RSlot2" type="Panel" parent="UI/HUD/RightEquipSlots" unique_id=528080383]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_k4jtj")
+offset_transform_enabled = true
+offset_transform_position = Vector2(14, 0)
+offset_transform_visual_only = false
+theme_override_styles/panel = SubResource("StyleBoxEmpty_mxe88")
 script = ExtResource("3_de0b3")
 slot_kind = "equip"
 slot_index = 1
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/RightEquipSlots/RSlot2" unique_id=1643137264]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/RightEquipSlots/RSlot2" unique_id=1332062083]
 layout_mode = 0
@@ -436,28 +583,91 @@ offset_bottom = -8.0
 mouse_filter = 2
 stretch_mode = 4
 
-[node name="LeftEquipSlots" type="VBoxContainer" parent="UI/HUD" unique_id=1081655571]
-custom_minimum_size = Vector2(128, 274)
+[node name="LeftEquipBackdrop" type="Panel" parent="UI/HUD" unique_id=1500834972]
 layout_mode = 0
-offset_left = 398.0
-offset_top = 239.0
-offset_right = 526.0
-offset_bottom = 513.0
+offset_left = 378.0
+offset_top = 217.0
+offset_right = 556.0
+offset_bottom = 563.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_fqblj")
+
+[node name="PanelFrame" type="Control" parent="UI/HUD/LeftEquipBackdrop" unique_id=1404144197]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("15_ey0lv")
+accent_color = Color(1, 0.7019608, 0.2784314, 1)
+cut_corners = true
+
+[node name="TitleTag" type="Control" parent="UI/HUD/LeftEquipBackdrop" unique_id=851420428]
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 168.0
+offset_bottom = 33.0
+rotation = -0.06981317
+pivot_offset = Vector2(72, 16)
+mouse_filter = 2
+script = ExtResource("15_ey0lv")
+fill_color = Color(1, 0.7019608, 0.2784314, 1)
+accent_color = Color(0.95686275, 0.96862745, 1, 1)
+outline_color = Color(0.02745098, 0.03529412, 0.05882353, 1)
+shadow_offset = Vector2(4, 4)
+cut_corners = true
+
+[node name="Accent" type="ColorRect" parent="UI/HUD/LeftEquipBackdrop" unique_id=1114290373]
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(1, 0.76862746, 0.41960785, 1)
+
+[node name="LeftEquipSlots" type="VBoxContainer" parent="UI/HUD" unique_id=1081655571]
+custom_minimum_size = Vector2(142, 322)
+layout_mode = 0
+offset_left = 390.0
+offset_top = 229.0
+offset_right = 544.0
+offset_bottom = 551.0
 theme_override_constants/separation = 18
 metadata/_edit_group_ = true
 
 [node name="Label" type="Label" parent="UI/HUD/LeftEquipSlots" unique_id=1978095413]
+custom_minimum_size = Vector2(164, 30)
 layout_mode = 2
-text = "Support Cores"
+offset_transform_enabled = true
+offset_transform_position = Vector2(-4, -10)
+offset_transform_rotation = -0.06981317
+theme_override_colors/font_color = Color(0.95686275, 0.96862745, 1, 1)
+text = "SUPPORT SLOTS"
+label_settings = SubResource("LabelSettings_gjl65")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="LSlot1" type="Panel" parent="UI/HUD/LeftEquipSlots" unique_id=1355463308]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_xukwr")
+offset_transform_enabled = true
+offset_transform_position = Vector2(14, 0)
+offset_transform_visual_only = false
+theme_override_styles/panel = SubResource("StyleBoxEmpty_eixmp")
 script = ExtResource("3_de0b3")
 slot_kind = "equip"
 side = "left"
 slot_index = 2
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/LeftEquipSlots/LSlot1" unique_id=1537021249]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+accent_color = Color(1, 0.7019608, 0.2784314, 1)
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/LeftEquipSlots/LSlot1" unique_id=1227808911]
 layout_mode = 0
@@ -473,11 +683,23 @@ stretch_mode = 4
 [node name="LSlot2" type="Panel" parent="UI/HUD/LeftEquipSlots" unique_id=1140586955]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_16gqx")
+offset_transform_enabled = true
+offset_transform_visual_only = false
+theme_override_styles/panel = SubResource("StyleBoxEmpty_38ug4")
 script = ExtResource("3_de0b3")
 slot_kind = "equip"
 side = "left"
 slot_index = 3
+
+[node name="SlotFrame" type="Control" parent="UI/HUD/LeftEquipSlots/LSlot2" unique_id=488862670]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+script = ExtResource("8_ey0lv")
+accent_color = Color(1, 0.7019608, 0.2784314, 1)
+cut_corners = true
 
 [node name="ItemIcon" type="TextureRect" parent="UI/HUD/LeftEquipSlots/LSlot2" unique_id=1689201857]
 layout_mode = 0
@@ -496,33 +718,40 @@ offset_left = 962.0
 offset_top = 604.0
 offset_right = 1202.0
 offset_bottom = 692.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_fqblj")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_ready")
 metadata/_edit_group_ = true
+
+[node name="ReadyFrameVisual" type="Control" parent="UI/HUD/ReadyFrame" unique_id=1682167008]
+anchors_preset = 0
+offset_right = 240.0
+offset_bottom = 88.0
+mouse_filter = 2
+script = ExtResource("18_readyv")
+fill_color = Color(1, 0.1764706, 0.33333334, 1)
+accent_alpha = 0.0
 
 [node name="ReadyInner" type="Panel" parent="UI/HUD/ReadyFrame" unique_id=1682167007]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 6.0
-offset_right = 234.0
-offset_bottom = 82.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_gjl65")
+offset_right = 240.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_ready")
 
 [node name="ReadyButton" type="Button" parent="UI/HUD/ReadyFrame/ReadyInner" unique_id=199734133]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 6.0
-offset_right = 222.0
-offset_bottom = 70.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_s5ga4")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_ah3oj")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ubn62")
-theme_override_styles/focus = SubResource("StyleBoxFlat_rj0sm")
-
-[node name="ReadyLabel" type="Label" parent="UI/HUD/ReadyFrame/ReadyInner/ReadyButton" unique_id=253497299]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
+offset_right = 240.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.95686275, 0.96862745, 1, 1)
+theme_override_colors/font_focus_color = Color(0.95686275, 0.96862745, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.95686275, 0.96862745, 1, 1)
+theme_override_colors/font_hover_color = Color(0.95686275, 0.96862745, 1, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_ready")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ready")
 text = "READY"
-label_settings = SubResource("LabelSettings_n8vdj")
-horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="CoreTooltip" parent="UI/HUD" unique_id=107242102 instance=ExtResource("21_gjl65")]
+layout_mode = 0

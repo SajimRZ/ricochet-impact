@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LoadoutItemData" format=3 uid="uid://bncdggkioxidb"]
+
+[ext_resource type="Script" uid="uid://cwr2rlti81ksj" path="res://Scripts/loadout_item_data.gd" id="1_x0dyw"]
+
+[resource]
+script = ExtResource("1_x0dyw")
+name = "Grasshopper"
+description = "A one-way bounce pad. Reflects its owner and boosts speed by 30% on contact."

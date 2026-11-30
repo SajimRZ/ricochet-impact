@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LoadoutItemData" format=3 uid="uid://cileb6ys5dcom"]
+
+[ext_resource type="Script" uid="uid://cwr2rlti81ksj" path="res://Scripts/loadout_item_data.gd" id="1_ukufi"]
+
+[resource]
+script = ExtResource("1_ukufi")
+name = "Thrustpad"
+description = "A directional boost pad. Launches its owner forward with extra speed when entered head-on."

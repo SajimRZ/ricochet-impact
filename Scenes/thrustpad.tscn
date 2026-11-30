@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://7c481g51pdbp" path="res://Scripts/thrustpad.gd" id="1_l64ma"]
 [ext_resource type="Texture2D" uid="uid://dd5llirdlv3ji" path="res://Assets/Sprites/thruster.png" id="2_5iikp"]
+[ext_resource type="Resource" uid="uid://cileb6ys5dcom" path="res://item_thrustpad.tres" id="3_data"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bnmmx"]
 size = Vector2(93, 12)
@@ -9,6 +10,7 @@ size = Vector2(93, 12)
 [node name="Thrustpad" type="Node2D" unique_id=1413174926 groups=["thrustpad"]]
 visible = false
 script = ExtResource("1_l64ma")
+item_data = ExtResource("3_data")
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=672588746]
 

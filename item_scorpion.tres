@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LoadoutItemData" format=3 uid="uid://7upqn2thtq2j"]
+
+[ext_resource type="Script" uid="uid://cwr2rlti81ksj" path="res://Scripts/loadout_item_data.gd" id="1_d2esc"]
+
+[resource]
+script = ExtResource("1_d2esc")
+name = "Scorpion"
+description = "A collision-count attack core. Each hit landed in one turn adds 0.5x Attack in damage."

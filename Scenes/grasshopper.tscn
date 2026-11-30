@@ -2,12 +2,14 @@
 
 [ext_resource type="Texture2D" uid="uid://t2hksi5lko6h" path="res://Assets/Sprites/grasshopper.png" id="1_grasshopper"]
 [ext_resource type="Script" uid="uid://m35lm08lrkeh" path="res://Scripts/grasshopper.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://bncdggkioxidb" path="res://item_grasshopper.tres" id="2_data"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bounce"]
 size = Vector2(100.875, 9)
 
 [node name="Grasshopper" type="Node2D" unique_id=2102308449 groups=["grasshopper"]]
 script = ExtResource("1_script")
+item_data = ExtResource("2_data")
 Preview_offset = Vector2(-94, -64)
 
 [node name="BounceArea" type="Area2D" parent="." unique_id=1486927162]
