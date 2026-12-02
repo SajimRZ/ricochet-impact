@@ -27,9 +27,11 @@ extends CharacterBody2D
 @export var maxHP: float = 100.0
 @export var maxAttk: float = 10.0
 @export var maxDeff: float = 5.0
+@export var maxInitiative: float = 5.0
 var Hp: float = 100.0
 var Attk: float = 10.0
 var Deff: float = 5.0
+var Initiative: float = 5.0
 
 # Slots
 @export var Rslot1: PackedScene = preload("res://Scenes/kogetsu.tscn")
@@ -74,6 +76,7 @@ func _ready() -> void:
 	Hp = maxHP
 	Attk = maxAttk
 	Deff = maxDeff
+	Initiative = maxInitiative
 	_setup_sprite_pivot()
 	_setup_slots()
 	reset_shield_threshold()

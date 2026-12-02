@@ -2,6 +2,8 @@ extends Node2D
 
 const PLAYER_BUTTON_GAP := 20.0
 
+@export var debug_show_all_cores: bool = false
+
 @onready var player_anchor: Node2D = $PlayerAnchor
 @onready var ready_button: Button = $UI/HUD/ReadyFrame/ReadyInner/ReadyButton
 @onready var catalog: Control = $UI/HUD/Catalog
@@ -17,6 +19,11 @@ const PLAYER_BUTTON_GAP := 20.0
 @onready var _left_equip_accent: Control = $UI/HUD/LeftEquipBackdrop/Accent
 @onready var _character_spotlight: Control = $CharacterSpotlight
 @onready var _core_tooltip: CoreTooltip = $UI/HUD/CoreTooltip
+@onready var _right_catalog_column: Control = $UI/HUD/Catalog/RightCatalogColumn
+@onready var _left_catalog_column: Control = $UI/HUD/Catalog/LeftCatalogColumn
+@onready var _right_catalog_tag: Control = $UI/HUD/Catalog/RightTitleTag
+@onready var _left_catalog_tag: Control = $UI/HUD/Catalog/LeftTitleTag
+var _stat_bars: Control = null
 
 var _catalog_open := false
 var _catalog_shown_x := 0.0
@@ -37,6 +44,7 @@ var _hover_timer: Timer = null
 var _drag_in_progress := false
 
 func _ready() -> void:
+	Game.debug_show_all_cores = debug_show_all_cores
 	_catalog_shown_x = catalog.position.x
 	_catalog_hidden_x = _catalog_shown_x - maxf(catalog.size.x, 300.0) - 40.0
 	_catalog_travel = _catalog_shown_x - _catalog_hidden_x
@@ -64,11 +72,10 @@ func _ready() -> void:
 	var body := Game.get_player_body()
 	if body != null:
 		body.set_turn_active(false)
-		for slot_index in range(4):
-			body.call("equip_slot", slot_index, null)
-		body.call("equip_support_core", 2, "")
-		body.call("equip_support_core", 3, "")
+		_clear_locked_equipment(body)
+		_apply_fresh_run_loadout(body)
 		Game.capture_player_loadout()
+		_sync_equip_slots_from_body()
 	_hover_timer = Timer.new()
 	_hover_timer.name = "ItemInfoHoverTimer"
 	_hover_timer.one_shot = true
@@ -84,8 +91,21 @@ func _ready() -> void:
 		if loadout_slot.slot_kind == "catalog":
 			loadout_slot.mouse_entered.connect(_on_catalog_slot_mouse_entered.bind(loadout_slot))
 			loadout_slot.mouse_exited.connect(_on_catalog_slot_mouse_exited.bind(loadout_slot))
+	if not Game.run.changed.is_connected(refresh_catalog_lock_state):
+		Game.run.changed.connect(refresh_catalog_lock_state)
+	refresh_catalog_lock_state()
 	ready_button.pressed.connect(_on_ready_pressed)
 	ready_button.grab_focus()
+	var stat_bars_script := load("res://ui/StatBarsPanel.gd")
+	if stat_bars_script != null:
+		var stat_panel := Control.new()
+		stat_panel.name = "StatBarsPanel"
+		stat_panel.set_script(stat_bars_script)
+		$UI/HUD.add_child(stat_panel)
+		_stat_bars = stat_panel
+	if _stat_bars != null:
+		_stat_bars.refresh()
+		_stat_bars.show_panel(true)
 
 func _notification(what: int) -> void:
 	if what == Node.NOTIFICATION_DRAG_BEGIN:
@@ -121,7 +141,12 @@ func _on_catalog_toggle_pressed() -> void:
 	if not _catalog_open:
 		_equip_tween = _animate_panels(_get_equip_panels(), false, 0.07)
 		_catalog_slots_tween = _animate_panels(_catalog_slot_panels, false, 0.025)
-
+	if _stat_bars != null:
+		if _catalog_open:
+			_stat_bars.hide_panel()
+		else:
+			_stat_bars.show_panel()
+			_stat_bars.refresh()
 
 func _sync_catalog_toggle_visual() -> void:
 	if catalog_toggle_visual != null:
@@ -172,9 +197,107 @@ func _get_catalog_slot_panels() -> Array[Control]:
 		if column == null:
 			continue
 		for child in column.get_children():
-			if child is Control:
+			if child is Control and (child as Control).visible:
 				panels.append(child as Control)
 	return panels
+
+
+func refresh_catalog_lock_state() -> void:
+	for child in find_children("*", "LoadoutSlot", true, false):
+		var loadout_slot := child as LoadoutSlot
+		if loadout_slot != null and loadout_slot.slot_kind == "catalog":
+			loadout_slot.refresh_lock_state()
+	_refresh_catalog_columns()
+	_catalog_slot_panels = _get_catalog_slot_panels()
+	for panel in _catalog_slot_panels:
+		_set_panel_pivot(panel)
+		if _catalog_open:
+			panel.modulate.a = 1.0
+			panel.scale = Vector2.ONE
+
+
+func _refresh_catalog_columns() -> void:
+	var right_slots := get_node_or_null("UI/HUD/Catalog/RightCatalogColumn/Slots")
+	var left_slots := get_node_or_null("UI/HUD/Catalog/LeftCatalogColumn/Slots")
+	_set_catalog_column_visible(_right_catalog_column, _right_catalog_tag, right_slots)
+	_set_catalog_column_visible(_left_catalog_column, _left_catalog_tag, left_slots)
+
+
+func _set_catalog_column_visible(column: Control, tag: Control, slots: Node) -> void:
+	var has_unlocked := false
+	if slots != null:
+		for child in slots.get_children():
+			var loadout_slot := child as LoadoutSlot
+			if loadout_slot != null and loadout_slot.item_scene != null and loadout_slot.is_core_unlocked():
+				has_unlocked = true
+				break
+	if column != null:
+		column.visible = has_unlocked
+	if tag != null:
+		tag.visible = has_unlocked
+
+
+func _clear_locked_equipment(body: CharacterBody2D) -> void:
+	var scene_props: Array[String] = ["Rslot1", "Rslot2", "Lslot1", "Lslot2"]
+	for slot_index in range(scene_props.size()):
+		var scene := body.get(scene_props[slot_index]) as PackedScene
+		if scene == null:
+			continue
+		var core_id := CoreRegistry.get_id_for_scene(scene)
+		if core_id.is_empty() or Game.run.is_unlocked(core_id):
+			continue
+		body.call("equip_slot", slot_index, null)
+	for slot_index in [2, 3]:
+		var support_core_id := str(body.call("get_support_core", slot_index))
+		if support_core_id.is_empty() or Game.run.is_unlocked(support_core_id):
+			continue
+		body.call("equip_support_core", slot_index, "")
+
+
+func _apply_fresh_run_loadout(body: CharacterBody2D) -> void:
+	if body.get("Rslot1") != null:
+		return
+	var starter_id := ""
+	for core_id in Game.run.unlocked_cores:
+		var def := CoreRegistry.get_def(core_id)
+		if str(def.get("side", "")) == "R":
+			starter_id = core_id
+			break
+	if starter_id.is_empty():
+		return
+	var starter_scene := CoreRegistry.get_scene(starter_id)
+	if starter_scene == null:
+		return
+	body.call("equip_slot", 0, starter_scene)
+
+
+func _sync_equip_slots_from_body() -> void:
+	var body := Game.get_player_body()
+	if body == null:
+		return
+	var scene_props: Array[String] = ["Rslot1", "Rslot2", "Lslot1", "Lslot2"]
+	for child in find_children("*", "LoadoutSlot", true, false):
+		var loadout_slot := child as LoadoutSlot
+		if loadout_slot == null or loadout_slot.slot_kind != "equip":
+			continue
+		if loadout_slot.slot_index < 0 or loadout_slot.slot_index >= scene_props.size():
+			continue
+		var scene := body.get(scene_props[loadout_slot.slot_index]) as PackedScene
+		if scene == null:
+			loadout_slot.clear_item()
+			continue
+		var core_id := CoreRegistry.get_id_for_scene(scene)
+		loadout_slot.set_item(scene, _find_catalog_texture(core_id))
+
+
+func _find_catalog_texture(core_id: String) -> Texture2D:
+	if core_id.is_empty():
+		return null
+	for child in find_children("*", "LoadoutSlot", true, false):
+		var loadout_slot := child as LoadoutSlot
+		if loadout_slot != null and loadout_slot.slot_kind == "catalog" and loadout_slot.get_core_id() == core_id:
+			return loadout_slot.item_texture
+	return null
 
 func _set_panel_pivot(panel: Control) -> void:
 	var size := panel.size
@@ -228,6 +351,8 @@ func _on_slot_item_dropped(slot: LoadoutSlot, scene: PackedScene, source: Loadou
 	else:
 		body.call("equip_slot", slot.slot_index, scene)
 	Game.capture_player_loadout()
+	if _stat_bars != null:
+		_stat_bars.refresh()
 
 func _on_slot_item_cleared(slot: LoadoutSlot, _scene: PackedScene) -> void:
 	_hide_item_info(true)
@@ -241,6 +366,8 @@ func _on_slot_item_cleared(slot: LoadoutSlot, _scene: PackedScene) -> void:
 	else:
 		body.call("equip_slot", slot.slot_index, null)
 	Game.capture_player_loadout()
+	if _stat_bars != null:
+		_stat_bars.refresh()
 
 func _on_catalog_slot_mouse_entered(slot: LoadoutSlot) -> void:
 	if not _catalog_open or slot == null or _drag_in_progress:

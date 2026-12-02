@@ -5,6 +5,8 @@ const BODY_SCENE: String = "res://Scenes/body.tscn"
 const ROOM_SCENE: String = "res://Scenes/room.tscn"
 
 var player: Node2D = null
+var run: RunState = RunState.new()
+var debug_show_all_cores: bool = false
 var _transitioning: bool = false
 var _player_loadout: Dictionary = {}
 
@@ -53,6 +55,15 @@ func ensure_player_body() -> CharacterBody2D:
 	body.set("lslot2_core", str(_player_loadout.get("lslot2_core", "")))
 	instance.call("assign_body", body)
 	return body
+
+func start_new_run() -> void:
+	run.reset()
+	reset_player()
+
+
+func debug_unlock_core(core_id: String) -> void:
+	run.unlock(core_id)
+
 
 func reset_player() -> void:
 	capture_player_loadout()

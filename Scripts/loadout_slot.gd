@@ -81,6 +81,23 @@ func refresh() -> void:
 		icon.z_index = 10
 		icon.texture = null
 
+func get_core_id() -> String:
+	var core_id := CoreRegistry.get_id_for_scene(item_scene)
+	if not core_id.is_empty():
+		return core_id
+	return get_support_core_id()
+
+func is_core_unlocked() -> bool:
+	var core_id := get_core_id()
+	if core_id.is_empty():
+		return true
+	return Game.debug_show_all_cores or Game.run.is_unlocked(core_id)
+
+func refresh_lock_state() -> void:
+	if slot_kind != "catalog":
+		return
+	visible = item_scene != null and is_core_unlocked()
+
 func get_support_core_id() -> String:
 	if item_scene == null:
 		return ""
@@ -183,6 +200,8 @@ func _create_drag_preview(scene: PackedScene, texture: Texture2D) -> Control:
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if item_scene == null:
 		return null
+	if not is_core_unlocked():
+		return null
 	set_drag_preview(_create_drag_preview(item_scene, item_texture))
 	_drag_payload = {"side": side, "scene": item_scene, "texture": item_texture, "source": self}
 	return _drag_payload
@@ -196,7 +215,9 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if payload.get("side", "") != side:
 		return false
 	var scene := payload.get("scene") as PackedScene
-	return scene != null and not _scene_equipped_elsewhere(scene, payload.get("source") as LoadoutSlot)
+	if scene == null or not _is_scene_unlocked(scene):
+		return false
+	return not _scene_equipped_elsewhere(scene, payload.get("source") as LoadoutSlot)
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	if not _can_drop_data(_at_position, data):
@@ -224,6 +245,12 @@ func _notification(what: int) -> void:
 		clear_item()
 		item_cleared.emit(self, scene_removed)
 	_drag_payload.clear()
+
+func _is_scene_unlocked(scene: PackedScene) -> bool:
+	var core_id := CoreRegistry.get_id_for_scene(scene)
+	if core_id.is_empty():
+		return true
+	return Game.debug_show_all_cores or Game.run.is_unlocked(core_id)
 
 func _scene_equipped_elsewhere(scene: PackedScene, source: LoadoutSlot) -> bool:
 	var current_scene := get_tree().current_scene
